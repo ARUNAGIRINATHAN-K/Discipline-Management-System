@@ -17,13 +17,11 @@
 ![GitHub forks](https://img.shields.io/github/forks/ARUNAGIRINATHAN-K/Discipline-Management-System?style=flat-square)
 ![GitHub issues](https://img.shields.io/github/issues/ARUNAGIRINATHAN-K/Discipline-Management-System?style=flat-square)
 
-</div>
-
 ---
 
-## 🎯 What It Does
-
 *This system streamlines discipline management by monitoring student records, attendance, and rule compliance. It providing transparent access to discipline history. Administrators and faculty can generate quick reports and communicate effectively with students about discipline matters.*
+
+</div>
 
 ## 👥 Who It's For
 
@@ -59,4 +57,5 @@ Place in your local server directory (XAMPP/WAMP) and access via `http://localho
 ⭐ Star this repo if you find it useful!
 
 </div>
+
 
