@@ -46,7 +46,7 @@ Place in your local server directory (XAMPP/WAMP) and access via `http://localho
 
 <div align="center">
 
-📊 **Discipline Tracking** • 📅 **Attendance Monitor** • ⚠️ **Violation Reports** • 📈 **Analytics Dashboard** • 👤 **Role-Based Access**
+📊 **Discipline Tracking** • ⚠️ **Violation Reports** • 📈 **Analytics Dashboard** • 👤 **Role-Based Access**
 
 </div>
 
@@ -57,5 +57,6 @@ Place in your local server directory (XAMPP/WAMP) and access via `http://localho
 ⭐ Star this repo if you find it useful!
 
 </div>
+
 
 
