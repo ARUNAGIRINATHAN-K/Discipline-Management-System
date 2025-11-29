@@ -1,8 +1,6 @@
-# 🎓 Discipline Management System
-
 <div align="center">
 
-![Discipline Management System Banner](https://via.placeholder.com/1200x300/4158D0/ffffff?text=Discipline+Management+System)
+![Discipline Management System Banner](discipline-management-banner.png)
 
 ### A modern web-based solution for tracking student behavior, attendance, and promoting accountability in college environments.
 
@@ -25,7 +23,7 @@
 
 ## 🎯 What It Does
 
-This system streamlines discipline management by monitoring student records, attendance, and rule compliance. It providing transparent access to discipline history. Administrators and faculty can generate quick reports and communicate effectively with students about discipline matters.
+*This system streamlines discipline management by monitoring student records, attendance, and rule compliance. It providing transparent access to discipline history. Administrators and faculty can generate quick reports and communicate effectively with students about discipline matters.*
 
 ## 👥 Who It's For
 
@@ -50,25 +48,15 @@ Place in your local server directory (XAMPP/WAMP) and access via `http://localho
 
 <div align="center">
 
-📊 **Discipline Tracking** • 📅 **Attendance Monitor** • ⚠️ **Violation Reports**  
-🏆 **Rewards System** • 📈 **Analytics Dashboard** • 👤 **Role-Based Access**
+📊 **Discipline Tracking** • 📅 **Attendance Monitor** • ⚠️ **Violation Reports** • 📈 **Analytics Dashboard** • 👤 **Role-Based Access**
 
 </div>
 
-## 🤝 Contributing
-
-Pull requests are welcome! Feel free to contribute.
-
-## 📄 License
-
-MIT License
-
----
-
 <div align="center">
 
-**Made with ❤️ for Better Education Management**
+**Made for Better Education Management**
 
 ⭐ Star this repo if you find it useful!
 
 </div>
+
