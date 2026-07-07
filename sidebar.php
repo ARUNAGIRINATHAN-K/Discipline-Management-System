@@ -217,37 +217,37 @@
 
     //    automatic loader
     document.addEventListener('DOMContentLoaded', function () {
-        const loaderContainer = document.getElementById('loaderContainer');
+        const loaderEl = document.getElementById('loaderContainer');
         const contentWrapper = document.getElementById('contentWrapper');
         let loadingTimeout;
 
-        function hideLoader() {
-            loaderContainer.classList.add('hide');
-            contentWrapper.classList.add('show');
+        function hideLoaderSafely() {
+            if (loaderEl) loaderEl.classList.add('hide');
+            if (contentWrapper) contentWrapper.classList.add('show');
         }
 
         function showError() {
             console.error('Page load took too long or encountered an error');
             // You can add custom error handling here
+            hideLoaderSafely();
         }
 
         // Set a maximum loading time (10 seconds)
         loadingTimeout = setTimeout(showError, 10000);
 
         // Hide loader when everything is loaded
-        window.onload = function () {
+        window.addEventListener('load', function () {
             clearTimeout(loadingTimeout);
 
             // Add a small delay to ensure smooth transition
-            setTimeout(hideLoader, 500);
-        };
+            setTimeout(hideLoaderSafely, 500);
+        });
 
         // Error handling
-        window.onerror = function (msg, url, lineNo, columnNo, error) {
+        window.addEventListener('error', function () {
             clearTimeout(loadingTimeout);
             showError();
-            return false;
-        };
+        });
     });
 
     document.addEventListener("DOMContentLoaded", function () {

@@ -157,7 +157,7 @@
                 <div class="online-indicator"></div>
             </div>
             <div class="dropdown-menu">
-                <a class="dropdown-item" href="logout.php">
+                <a class="dropdown-item" href="logout.php" id="logoutLink">
                     <i class="fas fa-sign-out-alt"></i>
                     Logout
                 </a>
@@ -167,3 +167,52 @@
     </div>
 
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const userMenu = document.getElementById('userMenu');
+    if (!userMenu) return;
+    const avatar = userMenu.querySelector('.user-avatar');
+    const dropdown = userMenu.querySelector('.dropdown-menu');
+    const logoutLink = document.getElementById('logoutLink');
+
+    function openMenu() {
+        dropdown.classList.add('show');
+        avatar && avatar.setAttribute('aria-expanded', 'true');
+    }
+    function closeMenu() {
+        dropdown.classList.remove('show');
+        avatar && avatar.setAttribute('aria-expanded', 'false');
+    }
+    function toggleMenu() {
+        dropdown.classList.contains('show') ? closeMenu() : openMenu();
+    }
+
+    if (avatar) {
+        avatar.setAttribute('role', 'button');
+        avatar.setAttribute('tabindex', '0');
+        avatar.addEventListener('click', toggleMenu);
+        avatar.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleMenu(); }
+            else if (e.key === 'Escape') { closeMenu(); }
+        });
+    }
+
+    document.addEventListener('click', function (e) {
+        if (!userMenu.contains(e.target)) closeMenu();
+    });
+
+    // Ensure dropdown overlays content
+    dropdown.style.zIndex = '1000';
+
+    // Logout via POST; fallback to GET
+    if (logoutLink) {
+        logoutLink.addEventListener('click', function (e) {
+            e.preventDefault();
+            fetch('logout.php', { method: 'POST', credentials: 'same-origin' })
+                .then(() => { window.location.href = 'index.php'; })
+                .catch(() => { window.location.href = 'logout.php'; });
+        });
+    }
+});
+</script>

@@ -4,6 +4,7 @@ if (session_status() === PHP_SESSION_NONE) {
     @session_start();
 }
 $_SESSION['mentor'] = 'Dr. Meena';
+$_SESSION['mentor_dept'] = 'CSE';
 
 ?>
 
@@ -22,7 +23,7 @@ $_SESSION['mentor'] = 'Dr. Meena';
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
     <link href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css" rel="stylesheet">
     <link href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.bootstrap5.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/@sweetalert2/theme-bootstrap-5/bootstrap-5.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
@@ -326,11 +327,12 @@ $_SESSION['mentor'] = 'Dr. Meena';
             box-shadow: 0 2px 6px rgba(185, 7, 28, 0.25);
         }
     </style>
-   
+
 </head>
 
 <body>
     <input type="hidden" id="sessionMentor" value="<?php echo $_SESSION['mentor']; ?>">
+    <input type="hidden" id="sessionMentorDept" value="<?php echo $_SESSION['mentor_dept']; ?>">
     <!-- Sidebar -->
     <?php include 'sidebar.php'; ?>
 
@@ -360,7 +362,7 @@ $_SESSION['mentor'] = 'Dr. Meena';
                     <li class="nav-item">
                         <a class="nav-link nav-link-mentor-green active" id="academic-main-tab" data-bs-toggle="tab"
                             href="#academic" role="tab" aria-controls="academic" aria-selected="true">
-                            <i class="fa-solid fa-hands-holding-child"></i> Mentee Discipline 
+                            <i class="fa-solid fa-hands-holding-child"></i> Mentee Discipline
                         </a>
                     </li>
                     <!-- search records-->
@@ -402,6 +404,7 @@ $_SESSION['mentor'] = 'Dr. Meena';
                                     <th>Action</th>
                                     <th>File</th>
                                     <th>Starting Date</th>
+                                    <th>Entry Time</th>
                                     <th>Status</th>
                                 </tr>
                             </thead>
@@ -441,6 +444,7 @@ $_SESSION['mentor'] = 'Dr. Meena';
                                                     <th>Year</th>
                                                     <th>Department</th>
                                                     <th>Entry Date</th>
+                                                    <th>Entry Time</th>
                                                     <th>Issue</th>
                                                     <th>Occurrence</th>
                                                     <th>Close Date</th>
@@ -463,33 +467,12 @@ $_SESSION['mentor'] = 'Dr. Meena';
                                 return;
                             }
 
-                            const tableNode = (typeof dtInstance.table === 'function') ? dtInstance.table().node() : null;
-
                             setTimeout(function () {
-                                if (tableNode) {
-                                        // Only force width when table is not wider than its container.
-                                        // If the table's natural width exceeds the container, leave it
-                                        // so `.table-responsive` can provide a horizontal scrollbar.
-                                        try {
-                                            if (tableNode.scrollWidth <= tableNode.clientWidth) {
-                                                tableNode.style.width = '100%';
-                                            } else {
-                                                tableNode.style.width = '';
-                                            }
-                                        } catch (e) {
-                                            tableNode.style.width = '100%';
-                                        }
-                                    }
-
                                 if (typeof dtInstance.columns === 'function') {
                                     const columnsApi = dtInstance.columns();
                                     if (columnsApi && typeof columnsApi.adjust === 'function') {
                                         columnsApi.adjust();
                                     }
-                                }
-
-                                if (dtInstance.responsive && typeof dtInstance.responsive.recalc === 'function') {
-                                    dtInstance.responsive.recalc();
                                 }
                             }, 0);
                         }
@@ -638,11 +621,12 @@ $_SESSION['mentor'] = 'Dr. Meena';
             <td>${item.year || '-'}</td>
             <td>${item.department || '-'}</td>
             <td>${formatDateToDDMMYYYY(item.entry_date)}</td>
+            <td>${formatTimeToHHMM(item.entry_time)}</td>
 
             <td>${issueDetails}</td>
 
             <td>${item.occurrence}</td>
-            <td>${formatDateToDDMMYYYY(item.close_date)}</td>
+            <td>${status === 'closed' && item.close_date ? formatDateToDDMMYYYY(item.close_date) : '-'}</td>
             <td>${item.action_taken || '-'}</td>
 
             <td>
@@ -683,6 +667,13 @@ $_SESSION['mentor'] = 'Dr. Meena';
                             if (isNaN(date)) return dateString;
                             return `${String(date.getDate()).padStart(2, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${date.getFullYear()}`;
                         }
+
+                        function formatTimeToHHMM(timeString) {
+                            if (!timeString || timeString === '-') return '----';
+                            const t = String(timeString).trim();
+                            if (!t) return '----';
+                            return t.length >= 5 ? t.substring(0, 5) : t;
+                        }         //change-1
                     </script>
 
 
@@ -875,11 +866,13 @@ $_SESSION['mentor'] = 'Dr. Meena';
 
                 // 🔥 AUTO-Detect mentor name from table (first row)
                 const mentorName = document.getElementById('sessionMentor').value.trim();
+                const mentor_dept = document.getElementById('sessionMentorDept').value.trim();// change
 
                 // 🔥 Filter only this mentor’s data
                 dataset = dataset.filter(row =>
                     (row.mentor || '').trim().toLowerCase() === mentorName.toLowerCase()
                 );
+
 
                 if (dataset.length === 0) {
                     Swal.fire({
@@ -891,7 +884,7 @@ $_SESSION['mentor'] = 'Dr. Meena';
                 }
 
                 if (format === 'pdf') {
-                    await generateMentorPDF(dataset, fromDate, toDate, fileName, mentorName);
+                    await generateMentorPDF(dataset, fromDate, toDate, fileName, mentorName, mentor_dept); //change
                 } else if (format === 'xlsx') {
                     // generate real .xlsx so columns can be auto-sized and visible in Excel
                     try {
@@ -1037,9 +1030,9 @@ $_SESSION['mentor'] = 'Dr. Meena';
             const encode = XLSX.utils.encode_cell;
             const rowsMeta = [];
 
-                for (let r = 0; r < rows.length; r++) {
-                    const combined = String(rows[r][reasonColIndex] || '');
-                    const lines = (combined.match(/(\r\n|\n)/g) || []).length + 1;
+            for (let r = 0; r < rows.length; r++) {
+                const combined = String(rows[r][reasonColIndex] || '');
+                const lines = (combined.match(/(\r\n|\n)/g) || []).length + 1;
                 // base height 18 pt, add ~12pt per extra line, cap to 200
                 const hpt = Math.min(18 + (lines - 1) * 12, 200);
                 rowsMeta.push({ hpt: hpt });
@@ -1067,7 +1060,7 @@ $_SESSION['mentor'] = 'Dr. Meena';
             });
         }
 
-        async function generateMentorPDF(dataset, fromDateStr, toDateStr, fileName, mentorName) {
+        async function generateMentorPDF(dataset, fromDateStr, toDateStr, fileName, mentorName, mentor_dept) { //change
             const {
                 jsPDF
             } = window.jspdf;
@@ -1105,25 +1098,25 @@ $_SESSION['mentor'] = 'Dr. Meena';
                 };
             });
 
-            const [leftLogo, rightLogo] = await Promise.all([
+            const [leftLogo] = await Promise.all([
                 loadImage('image/mkce_logo2.jpg').catch(() => null),
-                loadImage('image/kr.jpg').catch(() => null)
+                //loadImage('image/kr.jpg').catch(() => null)
             ]);
 
             if (leftLogo) doc.addImage(leftLogo, 'PNG', 10, 10, 36, 36);
-            if (rightLogo) doc.addImage(rightLogo, 'PNG', 260, 15, 20, 20);
+            //if (rightLogo) doc.addImage(rightLogo, 'PNG', 260, 15, 20, 20);
 
             const pageWidth = doc.internal.pageSize.getWidth();
 
             // Title Section
-            doc.setFontSize(18);
-            doc.setTextColor(0, 0, 139);
+            doc.setFontSize(16);
+            doc.setTextColor(0, 0, 0); //color chage to black
             doc.setFont('helvetica', 'bold');
             doc.text('M.Kumarasamy College Of Engineering, Karur-639 113', pageWidth / 2, 20, {
                 align: 'center'
             });
 
-            doc.setFontSize(12);
+            doc.setFontSize(11); //change
             doc.setFont('helvetica', 'normal');
             doc.setTextColor(0, 0, 0);
             doc.text('(An Autonomous Institution Affiliated to Anna University, Chennai)', pageWidth / 2, 28, {
@@ -1131,66 +1124,133 @@ $_SESSION['mentor'] = 'Dr. Meena';
             });
 
             // 🔥 Dynamic Title with Mentor Name
-            doc.setFontSize(16);
-            doc.text(`${mentorName} - Mentees Discipline Report`, pageWidth / 2, 35, {
+            doc.setFontSize(13);
+            doc.setFont('helvetica', 'bold');
+            doc.text(`${mentorName} - Mentees Discipline Report`, pageWidth / 2, 35, { //change
                 align: 'center'
             });
+
+
+            //department name
+
+            doc.setFontSize(11);
+            doc.setFont('helvetica', 'bold');
+            doc.text(`Department : ${mentor_dept}`, 55, 50, { //change
+                align: 'right'
+            });
+
+            // Date Range Subtitle
 
             const fromDate = new Date(fromDateStr);
             const toDate = new Date(toDateStr);
 
             const formatDate = d => isNaN(d.getTime()) ? '-' : d.toLocaleDateString('en-GB');
 
-            doc.setFontSize(14);
-            doc.text(`Action Taken Report (From: ${formatDate(fromDate)}  To: ${formatDate(toDate)})`,
-                pageWidth / 2, 45, {
-                align: 'center'
+            doc.setFontSize(11);
+            doc.setFont('helvetica', 'bold');
+
+            const formattedFrom = formatDate(fromDate);
+            const formattedTo = formatDate(toDate);
+
+            const dateText = (formattedFrom === formattedTo)
+                ? `Date: ${formattedFrom}`
+                : `Date: ${formattedFrom} - ${formattedTo}`;
+
+            doc.text(dateText, 220, 50, {
+                align: 'left'
             });
+
+
+
+            // Horizontal line
+            doc.setLineWidth(0.1);
+
+            // Draw line: line(startX, startY, endX, endY)
+            // This draws a line from the left margin (15) to the right margin (pageWidth - 15)
+            doc.line(15, 55, pageWidth - 15, 55);
+
+            // Optional: Reset line width back to default so it doesn't affect tables/other shapes
+            //doc.setLineWidth(0.2);
+
+
+
+            // Table
 
             doc.autoTable({
                 head: [header],
                 body: tableRows.map(r => r.display),
-                startY: 50,
+                startY: 60,
                 styles: {
                     fontSize: 9,
                     cellPadding: 2,
                     overflow: 'linebreak'
                 },
                 headStyles: {
-                    fillColor: [40, 116, 166],
+                  //fillColor: [40, 116, 166],
+                    fillColor: [10, 54, 81],
                     textColor: 255
                 },
                 alternateRowStyles: {
                     fillColor: [245, 245, 245]
                 },
+                didDrawPage: function (dataArg) {
+
+                    const pageWidth = doc.internal.pageSize.getWidth();
+                    const pageHeight = doc.internal.pageSize.getHeight();
+                    const bottomY = pageHeight - 10;
+
+                    // --- 1. Standard Page Numbering (All Pages) ---
+                    doc.setFont("helvetica", "bold");
+                    doc.setFontSize(10);
+                    doc.setTextColor(0, 0, 0);
+                    doc.text(
+                        `Page ${doc.internal.getCurrentPageInfo().pageNumber}`,
+                        pageWidth / 2,
+                        bottomY,
+                        { align: "center" }
+                    )
+                },
                 didParseCell: function (data) {
                     if (data.section !== 'body') return;
                     const occ = tableRows[data.row.index].occurrence;
-                    if (occ > 6) {
-                        Object.values(data.row.cells).forEach(c => c.styles.fillColor = [255, 102, 102]);
-                    }
+                  //if (occ > 6) {                        Object.values(data.row.cells).forEach(c => c.styles.fillColor = [255, 102, 102]);                    }
                 }
             });
 
             // ---------- FOOTER START ----------
-const formatDateTime = d =>
-    d.toLocaleDateString('en-GB').replace(/\//g, '-') +
-    ', ' +
-    d.toLocaleTimeString('en-US');
+            const formatDateTime = d =>
+                d.toLocaleDateString('en-GB').replace(/\//g, '-') +
+                ', ' +
+                d.toLocaleTimeString('en-US');
 
-doc.setFontSize(11);
-doc.setTextColor(80);
+            doc.setFontSize(11);
+            doc.setTextColor(80);
 
-doc.text(`Total Records: ${dataset.length}`, 10, doc.lastAutoTable.finalY + 10);
+             // --- ADD SIGNATURES TO THE FINAL PAGE MANUALLY ---
+                const totalPages = doc.internal.getNumberOfPages();
+                doc.setPage(totalPages); // Go to the very last page
+                
+                const finalPageWidth = doc.internal.pageSize.getWidth();
+                const finalPageHeight = doc.internal.pageSize.getHeight();
+                const sigY = finalPageHeight - 18; 
 
-doc.text(
-    `Generated on ${formatDateTime(new Date())} by KR Connect`,
-    165,
-    doc.lastAutoTable.finalY + 10
-);
-// ---------- FOOTER END ----------
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(11);
+                doc.text("HOD Signnature", 33, sigY);
+                doc.text("Principal Signature", finalPageWidth - 33, sigY, { align: "right" });
 
-doc.save(fileName);
+
+
+
+          //const pageHeight = doc.internal.pageSize.getHeight();
+            //doc.text(`Total Records: ${dataset.length}`, 10, doc.lastAutoTable.finalY + 10);
+          //doc.text(`page ${doc.getCurrentPageInfo().pageNumber}`, pageWidth / 2, pageHeight - 12);
+            //doc.text(`Generated on ${formatDateTime(new Date())} by KR Connect`,    165,    doc.lastAutoTable.finalY + 10);
+
+
+            // ---------- FOOTER END ----------
+
+            doc.save(fileName);
 
             Swal.fire({
                 icon: 'success',
@@ -1200,6 +1260,9 @@ doc.save(fileName);
                 showConfirmButton: false
             });
         }
+
+        
+        
 
         document.getElementById('downloadModal').addEventListener('hidden.bs.modal', () => {
             document.getElementById('fromDate').value = '';
@@ -1351,6 +1414,38 @@ doc.save(fileName);
         </div>
     </div>
 
+    <!-- Unlock Request Modal -->
+    <div class="modal fade" id="unlockModal" tabindex="-1" aria-labelledby="unlockModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="unlockModalLabel">
+                        <i class="fas fa-unlock me-2"></i>
+                        Request Unlock
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="unlockRecordId">
+                    <div class="mb-3">
+                        <label class="form-label">Student</label>
+                        <div class="form-control-plaintext" id="unlockStudentName">-</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="unlockReason" class="form-label">Reason for unlock</label>
+                        <textarea class="form-control" id="unlockReason" name="reason" rows="4"
+                            placeholder="Explain why you need the record unlocked" required></textarea>
+                        <div class="form-text">Saved in feedback.</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="submitUnlockRequest">Submit Request</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
         // Action Modal Functions
         function openActionModal(recordId, studentId, studentName, occurrence, currentAction) {
@@ -1374,6 +1469,140 @@ doc.save(fileName);
         document.addEventListener('DOMContentLoaded', function () {
             const saveActionBtn = document.getElementById('saveActionBtn');
             const closeActionBtn = document.getElementById('closeActionBtn');
+            const unlockModalEl = document.getElementById('unlockModal');
+            const submitUnlockBtn = document.getElementById('submitUnlockRequest');
+
+            const unlockModal = unlockModalEl ? new bootstrap.Modal(unlockModalEl) : null;
+            const unlockStatusCache = {};
+
+            function setUnlockPendingState(recordId, isPending) {
+                if (!recordId || !window.mentorTable) return;
+                try {
+                    let updated = false;
+                    window.mentorTable.rows().every(function () {
+                        const d = this.data();
+                        if (d && String(d.s_id) === String(recordId)) {
+                            d.unlock_pending = !!isPending;
+                            this.data(d);
+                            updated = true;
+                        }
+                    });
+                    // Avoid redraw here to prevent flicker; cell will refresh on next normal draw.
+                } catch (err) {
+                    console.warn('Failed to mark unlock pending state:', err);
+                }
+            }
+
+            function fetchUnlockStatus(recordId) {
+                if (!recordId || unlockStatusCache[recordId]) return;
+                $.ajax({
+                    url: 'DC_discipline_api.php',
+                    method: 'POST',
+                    dataType: 'json',
+                    data: {
+                        action: 'check_unlock_status',
+                        s_id: recordId
+                    },
+                    success: function (resp) {
+                        if (resp && resp.success) {
+                            const pending = !!resp.pending;
+                            unlockStatusCache[recordId] = pending;
+                            setUnlockPendingState(recordId, pending);
+                        }
+                    },
+                    error: function (xhr) {
+                        console.warn('Unlock status check failed', xhr.responseText || xhr.statusText);
+                    }
+                });
+            }
+
+            // Expose for DataTable rowCallback scope
+            window.fetchUnlockStatus = fetchUnlockStatus;
+
+            function openUnlockModal(recordId, studentName) {
+                if (!unlockModal) return;
+                document.getElementById('unlockRecordId').value = recordId || '';
+                document.getElementById('unlockStudentName').textContent = studentName || '-';
+                document.getElementById('unlockReason').value = '';
+                unlockModal.show();
+            }
+
+            // Expose for handlers outside this scope
+            window.openUnlockModal = openUnlockModal;
+
+            if (submitUnlockBtn) {
+                submitUnlockBtn.addEventListener('click', function () {
+                    const recordId = (document.getElementById('unlockRecordId') || { value: '' }).value.trim();
+                    const reason = (document.getElementById('unlockReason') || { value: '' }).value.trim();
+                    if (!recordId) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Missing record',
+                            text: 'Unable to determine which record to unlock.'
+                        });
+                        return;
+                    }
+                    if (!reason) {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Reason required',
+                            text: 'Please describe why you need the record unlocked.'
+                        }).then(() => {
+                            const reasonEl = document.getElementById('unlockReason');
+                            if (reasonEl) reasonEl.focus();
+                        });
+                        return;
+                    }
+
+                    Swal.fire({
+                        title: 'Submitting request...',
+                        allowOutsideClick: false,
+                        didOpen: () => Swal.showLoading()
+                    });
+
+                    $.ajax({
+                        url: 'DC_discipline_api.php',
+                        method: 'POST',
+                        dataType: 'json',
+                        data: {
+                            action: 'remark_request_by_mentor',
+                            s_id: recordId,
+                            scope: 'remark',
+                            reason: reason,
+                            requested_by: 'mentor'
+                        },
+                        success: function (resp) {
+                            if (resp && resp.success) {
+                                unlockStatusCache[recordId] = true;
+                                setUnlockPendingState(recordId, true);
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Request sent',
+                                    text: resp.message || 'Unlock request submitted.'
+                                });
+                                if (unlockModal) unlockModal.hide();
+                            } else {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Request failed',
+                                    text: (resp && resp.message) ? resp.message : 'Unable to submit unlock request.'
+                                });
+                            }
+                        },
+                        error: function (xhr) {
+                            let message = 'Unable to submit unlock request. Please try again.';
+                            if (xhr.responseJSON && xhr.responseJSON.message) {
+                                message = xhr.responseJSON.message;
+                            }
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Request failed',
+                                text: message
+                            });
+                        }
+                    });
+                });
+            }
 
             // Attach Close Action AJAX handler
             if (closeActionBtn) {
@@ -1644,6 +1873,7 @@ doc.save(fileName);
                                                 recordId)) {
                                                 d.action_taken = actionTaken;
                                                 d.has_remark = 1;
+                                                d.is_remark_timeout = false; // Remarks entered, so no longer timeout
                                                 this.data(d);
                                                 found = true;
                                             }
@@ -1748,12 +1978,33 @@ doc.save(fileName);
                 if (!row) {
                     return '-';
                 }
-                if (row.has_remark) {
+
+               
+
+
+                // Check if remarks have been entered (either via has_remark flag or by checking action_taken content)
+                if (row.has_remark || (row.action_taken && row.action_taken.trim() !== '')) {
                     return '<span class="enteredremark">' + escapeHtml(row.action_taken || '') + '</span>';
                 }
+
+                // For occurrences > 3, only HOD should enter remarks
+                if (parseInt(row.occurrence || 0) > 3) {
+                    return '<button type="button" class="btn btn-sm btn-secondary" disabled title="HOD will enter remarks for this occurrence."><i class="fas fa-user-tie me-1"></i>HOD Only</button>';
+                }
+
                 if (row.show_meet_hod) {
                     return '<button type="button" class="btn btn-sm btn-danger" disabled><i class="fas fa-user-tie me-1"></i>Meet HOD</button>';
                 }
+
+                // Check if weekly (Saturday) deadline for remark entry has been reached
+                if (row.is_remark_timeout) {
+                    if (row.unlock_pending) {
+                        return '<button type="button" class="btn btn-sm btn-outline-secondary" disabled title="Unlock requested and pending approval."><i class="fas fa-hourglass-half me-1"></i>Requested</button>';
+                    }
+
+                    return '<button type="button" class="btn btn-sm btn-outline-primary btn-request-unlock" title="Request to unlock for remark entry."><i class="fas fa-unlock me-1"></i>Request Unlock</button>';
+                }
+
                 return '<button type="button" class="btn btn-sm btn-primary btn-remark" data-bs-toggle="modal" data-bs-target="#actionModal"><i class="fas fa-edit me-1"></i>Remark</button>';
             }
 
@@ -1768,21 +2019,26 @@ doc.save(fileName);
             document.addEventListener('DOMContentLoaded', function () {
                 const $table = $('#reportTablementor');
                 window.mentorTable = $table.DataTable({
-                    processing: true,
+                    processing: false,
                     serverSide: true,
                     deferRender: true,
                     autoWidth: false,
-                    autoWidth: false,
-                    ajax: {
-                        url: 'DC_discipline_api.php',
-                        type: 'POST',
-                        data: function (d) {
-                            d.action = 'mentor_list';
-                        },
-                        dataSrc: function (json) {
+                    responsive: false,
+                    scrollX: true,
+                    ajax: function (data, callback) {
+                        $.ajax({
+                            url: 'DC_discipline_api.php',
+                            type: 'POST',
+                            dataType: 'json',
+                            data: $.extend({}, data, { action: 'mentor_list' })
+                        }).always(function () {
+                            $('#reportTablementor_processing').hide();
+                        }).done(function (json) {
+                           //console.log("💥💥💥💥" ,json);   
                             if (!json) {
                                 window.mentorPendingCount = 0;
-                                return [];
+                                callback({ data: [], recordsTotal: 0, recordsFiltered: 0, draw: data.draw });
+                                return;
                             }
                             if (json.success === false) {
                                 const message = json.message || 'Unable to load mentor records.';
@@ -1792,23 +2048,26 @@ doc.save(fileName);
                                     text: message
                                 });
                                 window.mentorPendingCount = 0;
-                                return [];
+                                callback({ data: [], recordsTotal: 0, recordsFiltered: 0, draw: data.draw });
+                                return;
                             }
 
-                            if (typeof json.pendingCount === 'number') {
-                                window.mentorPendingCount = json.pendingCount;
-                            } else {
-                                window.mentorPendingCount = 0;
-                            }
-
-                            return Array.isArray(json.data) ? json.data : [];
-                        }
+                            window.mentorPendingCount = (typeof json.pendingCount === 'number') ? json.pendingCount : 0;
+                            callback(json);
+                        }).fail(function (xhr) {
+                            console.error('Mentor list request failed:', xhr.responseText || xhr.statusText);
+                            window.mentorPendingCount = 0;
+                            callback({ data: [], recordsTotal: 0, recordsFiltered: 0, draw: data.draw });
+                        });
                     },
                     columns: [{
                         data: null,
                         orderable: false,
                         searchable: false,
-                        defaultContent: ''
+                        render: function (data, type, row, meta) {
+                            const index = Number(meta.row) + 1 + Number(meta.settings._iDisplayStart);
+                            return index;
+                        }
                     },
                     {
                         data: 'sreg_no',
@@ -1875,15 +2134,40 @@ doc.save(fileName);
                         defaultContent: '----'
                     },
                     {
+                        data: 'entry_time',
+                        defaultContent: '----',
+                        render: function (data, type) {
+                            if (type !== 'display') return data || '';
+                            if (!data) return '----';
+                            const t = String(data).trim();
+                            return t.length >= 5 ? t.substring(0, 5) : t;
+                        }
+                    },
+                    {
                         data: 'status_label',
                         render: function (data, type, row) {
                             if (type !== 'display') {
                                 return row && row.status ? row.status : '';
                             }
-                            const cls = (row && row.status_lower === 'pending') ?
-                                'text-danger fw-bold' : 'text-success fw-bold';
+                            const statusColors = {
+                                    'pending': 'text-danger fw-bold',
+                                    'rejected': 'text-danger fw-bold',
+                                    'closed': 'text-success fw-bold',
+                                    'locked': 'text-warning fw-bold' // Example for future use
+                                };
+
+                            const cls = (row && statusColors[row.status_lower]) ? 
+                                        statusColors[row.status_lower] : 'text-secondary';
+                                         // dc unlock rejection show
+                if (row.status.toLowerCase() == 'rejected') {
+                    let displayHtml = '<div class="rejection-container">';
+                    displayHtml += '<span class="text-danger fw-bold" title="Reason for rejection">' + 
+                           escapeHtml(row.rejection_feedback) + '</span>';
+                           return displayHtml;
+                   }else{
                             return '<span class="' + cls + '">' + escapeHtml(data || '') +
                                 '</span>';
+}
                         }
                     }
                     ],
@@ -1908,31 +2192,23 @@ doc.save(fileName);
                         }
                         if (data && data.s_id) {
                             $(row).attr('id', 'row-' + data.s_id);
+                            if (data.is_remark_timeout) {
+                                fetchUnlockStatus(data.s_id);
+                            }
                         }
                     },
                     drawCallback: function () {
                         const api = this.api();
-                        const info = api.page.info();
-
-                        // Update row numbers
-                        api.column(0, {
-                            page: 'current'
-                        }).nodes().each(function (cell, i) {
-                            cell.innerHTML = info.start + i + 1;
-                        });
-
                         const pendingCount = (typeof window.mentorPendingCount === 'number') ? window.mentorPendingCount : 0;
 
                         showMentorPendingToast(pendingCount);
-                        adjustTableLayout(api);
                     },
                     initComplete: function () {
-                        adjustTableLayout(this.api());
+                        $('#reportTablementor_processing').hide();
                     }
 
                 });
-
-                adjustTableLayout(window.mentorTable);
+                // Auto-reload disabled: load data once per page visit.
 
                 // Ensure table layout correct when tabs are shown or window is resized
                 function debounce(fn, ms) {
@@ -1946,42 +2222,7 @@ doc.save(fileName);
                     };
                 }
 
-                $(document).on('shown.bs.tab', 'a[data-bs-toggle="tab"]', function (e) {
-                    // Small delay to allow layout to settle
-                    setTimeout(function () {
-                        if (window.mentorTable && typeof window.mentorTable.columns === 'function') {
-                            try {
-                                window.mentorTable.columns.adjust();
-                            } catch (err) {
-                                console.warn('Error adjusting mentorTable columns:', err);
-                            }
-                        }
-                        if (window.mentorTable && window.mentorTable.responsive && typeof window.mentorTable.responsive.recalc === 'function') {
-                            try {
-                                window.mentorTable.responsive.recalc();
-                            } catch (err) {
-                                console.warn('Error recalcing mentorTable responsive:', err);
-                            }
-                        }
-                    }, 100);
-                });
-
-                window.addEventListener('resize', debounce(function () {
-                    if (window.mentorTable && typeof window.mentorTable.columns === 'function') {
-                        try {
-                            window.mentorTable.columns.adjust();
-                        } catch (err) {
-                            console.warn('Error adjusting mentorTable columns on resize:', err);
-                        }
-                    }
-                    if (window.mentorTable && window.mentorTable.responsive && typeof window.mentorTable.responsive.recalc === 'function') {
-                        try {
-                            window.mentorTable.responsive.recalc();
-                        } catch (err) {
-                            console.warn('Error recalcing mentorTable responsive on resize:', err);
-                        }
-                    }
-                }, 200));
+                // Table resize adjustments disabled to avoid flicker.
 
                 $('#reportTablementor').on('click', '.btn-remark', function () {
                     const rowData = window.mentorTable.row($(this).closest('tr')).data();
@@ -1996,6 +2237,14 @@ doc.save(fileName);
                             rowData.occurrence) : '',
                         rowData.action_taken || ''
                     );
+                });
+
+                $('#reportTablementor').on('click', '.btn-request-unlock', function () {
+                    const rowData = window.mentorTable.row($(this).closest('tr')).data();
+                    if (!rowData || !rowData.s_id) {
+                        return;
+                    }
+                    openUnlockModal(rowData.s_id, rowData.s_name || rowData.sreg_no || 'Student');
                 });
             });
         })();

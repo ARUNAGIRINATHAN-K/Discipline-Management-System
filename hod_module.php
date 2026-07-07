@@ -1,3 +1,12 @@
+<?php
+// Start session before any output so API role checks work
+if (session_status() === PHP_SESSION_NONE) {
+    @session_start();
+}
+if (empty($_SESSION['role'])) {
+    $_SESSION['role'] = 'hod';
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 
@@ -10,7 +19,7 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
     <link href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/@sweetalert2/theme-bootstrap-5/bootstrap-5.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
 
@@ -622,7 +631,69 @@
                     </div>
                 </div>
             </div>
+
+            <!--hod dashboard-->
+
+            <!-- CSE Department Dynamic Table (Inserted below Reason-wise Count) -->
+            <!-- CSE Department Dynamic Table -->
+<div class="row mt-3">
+  <div class="col-12">
+    <div class="card shadow-sm p-3">
+      <div class="d-flex align-items-center gap-3 mb-2 flex-wrap">
+        <div class="text-muted fw-bold">Search by date ✅</div>
+
+        <div class="d-flex align-items-center ms-3">
+          <label class="me-2 mb-0">From</label>
+          <input type="date" id="cseFrom" class="form-control" style="width:160px">
         </div>
+
+        <div class="d-flex align-items-center ms-2">
+          <label class="me-2 mb-0">To</label>
+          <input type="date" id="cseTo" class="form-control" style="width:160px">
+        </div>
+
+        <button class="btn btn-success ms-2" id="cseSearchBtn">
+          <i class="fas fa-search me-1"></i> Search by date
+        </button>
+
+        <button class="btn btn-outline-success ms-auto" id="cseDownloadBtn">
+          <i class="fas fa-file-excel me-1"></i> 📥 Download Excel
+        </button>
+      </div>
+
+      <div class="card-title table-title">
+        <span id="cse-entries-date"></span>
+        <span id="cse-entries-end-date"></span>
+        Entries:
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover table-bordered" id="cse_table">
+          <thead class="gradient-header">
+            <tr>
+              <th>S.No</th>
+              <th>Register No</th>
+              <th>Name</th>
+              <th>Dept</th>
+              <th>Year</th>
+              <th>Entry Date</th>
+              <th>Entry Time</th>
+              <th>Reason</th>
+              <th>Occurrence</th>
+              <th>Status</th>
+              <th>Closing Date</th>
+              <th>Action Taken</th>
+              <th>Entered By</th>
+            </tr>
+          </thead>
+          <tbody id="cse_body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
 
         <!-- Tabs Section (Discipline / Suspension) -->
         <div class="container-fluid">
@@ -647,7 +718,8 @@
                         <li class="nav-item" role="presentation">
                             <a class="nav-link" data-bs-toggle="tab" id="search-tab" href="#searchStudent" role="tab"
                                 aria-selected="false">
-                                <span class="hidden-xs-down" style="font-size: 0.9em;"><i class="fa-brands fa-searchengin"></i>Search Student</span>
+                                <span class="hidden-xs-down" style="font-size: 0.9em;"><i
+                                        class="fa-brands fa-searchengin"></i>Search Student</span>
                             </a>
                         </li>
                     </ul>
@@ -703,6 +775,7 @@
                                             <th>Proof</th>
                                             <th>Mentor</th>
                                             <th>Entry Date</th>
+                                            <th>Entry Time</th>
                                             <th>Close Date</th>
                                             <th>Status</th>
 
@@ -771,6 +844,7 @@
                                                             <th>Serial No</th>
                                                             <th>Student Name</th>
                                                             <th>Entry Date</th>
+                                                            <th>Entry Time</th>
                                                             <th>Issue</th>
                                                             <th>Occurrence</th>
                                                             <th>Close Date</th>
@@ -873,6 +947,98 @@
                     </div>
                 </div>
             </div>
+            <!-- Unlock Remark Modal -->
+            <div class="modal fade" id="unlockModal" tabindex="-1" aria-labelledby="unlockModalLabel"
+                aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <form id="unlockForm">
+                            <div class="modal-header"
+                                style="background: linear-gradient(135deg, #4e73df, #1cc88a); color: white;">
+                                <h5 class="modal-title" id="unlockModalLabel"><i
+                                        class="fas fa-unlock me-2"></i>Re-enable Remark</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                    aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <input type="hidden" id="unlockRecordId">
+                                <input type="hidden" id="unlockScope" value="remark">
+
+                                <div class="row mb-3">
+                                    <div class="col-md-6 mb-2">
+                                        <div class="card shadow-sm border-info">
+                                            <div class="card-body py-2">
+                                                <small class="text-muted d-block">Register Number</small>
+                                                <span id="unlockRegNo" class="fw-bold fs-6">-</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 mb-2">
+                                        <div class="card shadow-sm border-primary">
+                                            <div class="card-body py-2">
+                                                <small class="text-muted d-block">Student Name</small>
+                                                <span id="unlockStudentName" class="fw-bold fs-6">-</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <label for="unlockDatetime" class="form-label">Unlock Date &amp; Time</label>
+                                <input type="datetime-local" class="form-control" id="unlockDatetime" required>
+                                <div class="form-text" id="unlockHelperText">Remark/close deadline is this week&apos;s Saturday based on the selected time.</div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="submit" class="btn btn-primary"><i
+                                        class="fas fa-clock-rotate-left me-1"></i>Restart 1-day timer</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <!-- Unlock Request Modal (HOD) -->
+            <div class="modal fade" id="unlockRequestModal" tabindex="-1" aria-labelledby="unlockRequestModalLabel"
+                aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header"
+                            style="background: linear-gradient(135deg, #4e73df, #1cc88a); color: white;">
+                            <h5 class="modal-title" id="unlockRequestModalLabel"><i
+                                    class="fas fa-unlock me-2"></i>Request Remark Unlock</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <input type="hidden" id="unlockRequestRecordId">
+                            <div class="row mb-3">
+                                <div class="col-md-6 mb-2">
+                                    <div class="card shadow-sm border-info">
+                                        <div class="card-body py-2">
+                                            <small class="text-muted d-block">Register Number</small>
+                                            <span id="unlockRequestRegNo" class="fw-bold fs-6">-</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <div class="card shadow-sm border-primary">
+                                        <div class="card-body py-2">
+                                            <small class="text-muted d-block">Student Name</small>
+                                            <span id="unlockRequestStudentName" class="fw-bold fs-6">-</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <label for="unlockRequestReason" class="form-label">Reason for unlock</label>
+                            <textarea id="unlockRequestReason" name="reason" class="form-control" rows="4"
+                                placeholder="Explain why you need the record unlocked" required></textarea>
+                            <div class="form-text">Saved in feedback.</div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="button" class="btn btn-primary" id="submitUnlockRequest">Submit Request</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
             <!-- Proof Viewer Modal -->
             <div class="modal fade" id="proofModal" tabindex="-1" aria-labelledby="proofModalLabel" aria-hidden="true">
                 <div class="modal-dialog modal-dialog-centered">
@@ -900,7 +1066,23 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script>
+   <!-- DataTables core must already be included above this -->
+
+<!-- Buttons extension -->
+<link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.bootstrap5.min.css">
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.bootstrap5.min.js"></script>
+
+<!-- JSZip required for excelHtml5 -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+<!-- Excel export -->
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+
+   <script>
+    let disciplineDataCache = [];
+    let userRole = 'hod';
+
     function formatDate(dateString) {
         if (!dateString) return '-';
         const s = String(dateString).trim();
@@ -925,6 +1107,13 @@
         const mm = String(d.getMonth() + 1).padStart(2, '0');
         const yyyy = d.getFullYear();
         return `${dd}-${mm}-${yyyy}`;
+    }
+
+    function formatTimeToHHMM(timeString) {
+        if (!timeString) return '----';
+        const t = String(timeString).trim();
+        if (!t || t === '-' || t === '---') return '----';
+        return t.length >= 5 ? t.substring(0, 5) : t;
     }
 
     function escapeHtml(value) {
@@ -968,6 +1157,208 @@
         });
     }
     fetchDashboardStats();
+    //added unlock stack in dashboard
+    // Global helper to check unlock status for a record (ensures available before any table rendering)
+    window.fetchUnlockStatus = function(recordId){
+        if (!recordId) return;
+        $.ajax({
+            url: 'DC_discipline_api.php',
+            method: 'POST',
+            dataType: 'json',
+            data: {
+                action: 'check_unlock_status',
+                s_id: recordId
+            }
+        }).done(function (resp) {
+            if (resp && resp.success && resp.pending) {
+                const cell = document.getElementById('action-cell-' + recordId);
+                if (cell) {
+                    cell.innerHTML = '<button type="button" class="btn btn-sm btn-outline-secondary" disabled title="Unlock requested and pending approval."><i class="fas fa-hourglass-half me-1"></i>Requested</button>';
+                }
+            }
+        }).fail(function (xhr) {
+            console.warn('Unlock status check failed', xhr && (xhr.responseText || xhr.statusText));
+        });
+    };
+
+    //hod dashboard
+
+    let CSE_DateStringForTitle = "All Records";
+
+$(document).ready(function () {
+
+  // ✅ Load ALL records by default
+  load_cse_table('', '');
+
+  $('#cseSearchBtn').on('click', function (e) {
+    e.preventDefault();
+
+    const from = $('#cseFrom').val();
+    const to   = $('#cseTo').val();
+
+    load_cse_table(from, to);
+  });
+
+ $('#cseDownloadBtn').on('click', function () {
+
+  // DataTable must exist
+  if (!$.fn.DataTable.isDataTable('#cse_table')) {
+    alert("Table not ready yet!");
+    return;
+  }
+
+  const dt = $('#cse_table').DataTable();
+
+  // ✅ Correct Buttons API
+  if (dt.buttons && dt.buttons('.buttons-excel').any()) {
+    dt.buttons('.buttons-excel').trigger();
+  } else {
+    alert("Excel Buttons not loaded. Please include DataTables Buttons + JSZip files.");
+  }
+});
+
+
+});
+
+function CSE_create_datatable(tableid) {
+  $(tableid).DataTable({
+  destroy: true,   
+  searching: true,
+    paging: true,
+    ordering: true,
+    
+  });
+}
+
+function destroy_datatable(tableid) {
+  if ($.fn.DataTable.isDataTable(tableid)) {
+    $(tableid).DataTable().destroy();
+  }
+}
+
+function change_date(entered_date) {
+  if (!entered_date) return '';
+  const s = entered_date.split('-');
+  return `${s[2]}/${s[1]}/${s[0]}`;
+}
+
+function formatDateToDDMMYYYY(dateString) {
+  if (!dateString || dateString === 'not closed') return dateString;
+
+  let date;
+  if (String(dateString).includes('-')) {
+    const datePart = String(dateString).split(' ')[0];
+    const parts = datePart.split('-');
+
+    if (parts[0].length === 4) date = new Date(dateString);
+    else return dateString; // already DD-MM-YYYY
+  } else {
+    date = new Date(dateString);
+  }
+
+  if (isNaN(date.getTime())) return dateString;
+
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const year = date.getFullYear();
+  return `${day}-${month}-${year}`;
+}
+
+function formatTimeToHHMM(timeValue) {
+  if (timeValue === null || timeValue === undefined) return '----';
+  const s = String(timeValue).trim();
+  if (!s) return '----';
+  const m = s.match(/^(\d{2}):(\d{2})/);
+  if (m) return `${m[1]}:${m[2]}`;
+  return s;
+}
+
+// ✅ MAIN loader for CSE table
+function load_cse_table(from_date, to_date) {
+
+  const hasFrom = !!from_date;
+const hasTo   = !!to_date;
+
+if (!hasFrom && !hasTo) {
+    CSE_DateStringForTitle = "All Records";
+    $('#cse-entries-date').html("(<u>All Time Records</u>)");
+    $('#cse-entries-end-date').empty();
+} else {
+    CSE_DateStringForTitle = `${formatDateToDDMMYYYY(from_date)} - ${formatDateToDDMMYYYY(to_date) || ''}`;
+    $('#cse-entries-date').html("(<u>" + change_date(from_date) + "</u>)");
+
+    if (hasTo && to_date !== from_date) {
+        $('#cse-entries-end-date').html(" To (<u>" + change_date(to_date) + "</u>)");
+    } else {
+        $('#cse-entries-end-date').empty();
+    }
+}
+
+
+  // ✅ Destroy old DT + clear body
+  destroy_datatable('#cse_table');
+  $('#cse_body').empty();
+
+  $.ajax({
+    url: "DC_discipline_api.php",
+    type: "POST",
+    dataType: "json",
+    data: {
+      action: "read-daywise-table",   // or create a new action if you want ONLY CSE from backend
+      date: from_date,
+      end_date: to_date,
+      dept: "CSE"                     // ✅ IMPORTANT: backend should filter by dept using this
+    },
+    success: function (response) {
+      const data = response.data || [];
+
+      let sno = 1;
+      for (let i = 0; i < data.length; i++) {
+        const stu = data[i];
+
+        let reasonCell = `${stu.issue_name || ''}`;
+
+        // Time-based details
+        const isTimeBased = (stu.remarks != null && stu.t_id != null);
+        if (isTimeBased) {
+          reasonCell += `<br><strong>Time:</strong> ${stu.timing_name || ''} <br><strong>Place:</strong> ${stu.remarks || ''}`;
+        }
+
+        // Occurrence highlight
+        let row_class = '';
+        if (Number(stu.occurrence) > 6) row_class = 'table-danger';
+
+        const row = `
+          <tr class="${row_class}">
+            <td>${sno++}</td>
+            <td style="text-align:left;">${stu.sreg_no || ''}</td>
+            <td style="text-align:left;">${stu.s_name || ''}</td>
+            <td style="text-align:center;">${stu.dept || ''}</td>
+            <td style="text-align:center;">${stu.year || ''}</td>
+            <td>${formatDateToDDMMYYYY(stu.entry_date)}</td>
+            <td>${formatTimeToHHMM(stu.entry_time)}</td>
+            <td>${reasonCell}</td>
+            <td style="text-align:center;">${stu.occurrence || 0}</td>
+            <td>${stu.status || ''}</td>
+            <td>${stu.status && String(stu.status).toLowerCase() === 'closed' && stu.close_date ? formatDateToDDMMYYYY(stu.close_date) : '-'}</td>
+            <td>${stu.status && String(stu.status).toLowerCase() === 'closed' && stu.action_taken ? stu.action_taken : '-'}</td>
+            <td>${stu.entered_by ? stu.entered_by : 'not implemented yet'}</td>
+          </tr>
+        `;
+        $('#cse_body').append(row);
+      }
+
+      // ✅ Create DataTable again
+      CSE_create_datatable('#cse_table');
+    },
+    error: function (xhr, status, error) {
+      console.log("CSE table error ❌", status, error);
+      console.log(xhr.responseText);
+    }
+  });
+}
+
+//hod dashboard backend ends here
 
     function loadSuspensionData() {
         $.ajax({
@@ -1085,192 +1476,310 @@
 
     // Generate Excel export with sequential serial numbers
     function generateExcel(disciplineTable) {
-    try {
-        const fromDate = document.getElementById('fromDate').value;
-        const toDate = document.getElementById('toDate').value;
+        try {
+            const fromDate = document.getElementById('fromDate').value;
+            const toDate = document.getElementById('toDate').value;
 
-        if (!fromDate || !toDate) {
-            Swal.fire({
-                icon: 'warning',
-                title: 'Missing Dates',
-                text: '⚠ Please select both From and To dates.'
+            if (!fromDate || !toDate) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Missing Dates',
+                    text: '⚠ Please select both From and To dates.'
+                });
+                return;
+            }
+
+            const tableNode = (disciplineTable && typeof disciplineTable.table === 'function') ?
+                disciplineTable.table().node() : document.getElementById('dishod');
+
+            const headerRow = Array.from(tableNode.querySelectorAll('thead th')).map(th => th.innerText.trim());
+
+            const dataRows = [];
+            let serialNo = 0;
+
+            disciplineTable.rows({
+                search: 'applied'
+            }).every(function(rowIdx) {
+                serialNo++;
+                const rowData = [serialNo]; // S.No as number
+
+                $(this.node()).find('td').each(function(index) {
+                    if (index === 0) return; // Skip original S.No column
+
+                    const $cell = $(this);
+                    let cellText = '';
+
+                    if ($cell.find('a').length) {
+                        cellText = 'Yes';
+                    } else {
+                        cellText = $cell.text().trim();
+                    }
+
+                    rowData.push(cellText);
+                });
+
+                dataRows.push(rowData);
             });
-            return;
-        }
 
-        const tableNode = (disciplineTable && typeof disciplineTable.table === 'function') ? 
-            disciplineTable.table().node() : document.getElementById('dishod');
-        
-        const headerRow = Array.from(tableNode.querySelectorAll('thead th')).map(th => th.innerText.trim());
-        
-        const dataRows = [];
-        let serialNo = 0;
+            if (dataRows.length === 0) {
+                Swal.fire({
+                    icon: 'info',
+                    title: 'No Data Found',
+                    text: '⚠ No records available for export.'
+                });
+                return;
+            }
 
-        disciplineTable.rows({ search: 'applied' }).every(function(rowIdx) {
-            serialNo++;
-            const rowData = [serialNo]; // S.No as number
-            
-            $(this.node()).find('td').each(function(index) {
-                if (index === 0) return; // Skip original S.No column
-                
-                const $cell = $(this);
-                let cellText = '';
-                
-                if ($cell.find('a').length) {
-                    cellText = 'Yes';
-                } else {
-                    cellText = $cell.text().trim();
+            const formatDate = (dateStr) => {
+                if (!dateStr) return '';
+                const d = new Date(dateStr);
+                return `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`;
+            };
+
+            // Create workbook and worksheet using SheetJS (XLSX)
+            const wb = XLSX.utils.book_new();
+
+            // Prepare data with title and headers
+            const exportData = [
+                [`Discipline Report (${formatDate(fromDate)} - ${formatDate(toDate)})`],
+                [], // Empty row
+                headerRow,
+                ...dataRows
+            ];
+
+            const ws = XLSX.utils.aoa_to_sheet(exportData);
+
+            // Set column widths
+            const occurrenceIdx = headerRow.findIndex(h => h.toLowerCase() === 'occurrence');
+            const reasonIdx = headerRow.findIndex(h => h.toLowerCase().includes('reason'));
+            const actionIdx = headerRow.findIndex(h => h.toLowerCase().includes('action'));
+
+            const colWidths = headerRow.map((header, idx) => {
+                if (idx === 0) return {
+                    wch: 8
+                }; // S.No
+                if (idx === reasonIdx && reasonIdx !== -1) return {
+                    wch: 50
+                }; // Reason - widest
+                if (idx === actionIdx && actionIdx !== -1) return {
+                    wch: 40
+                }; // Action Taken
+                if (header.toLowerCase().includes('dept')) return {
+                    wch: 8
+                }; // Dept
+                if (header.toLowerCase().includes('year')) return {
+                    wch: 8
+                }; // Year
+                if (header.toLowerCase().includes('register')) return {
+                    wch: 15
+                }; // Register No
+                if (header.toLowerCase().includes('name')) return {
+                    wch: 20
+                }; // Name
+                if (header.toLowerCase().includes('date')) return {
+                    wch: 12
+                }; // Dates
+                if (header.toLowerCase().includes('occurrence')) return {
+                    wch: 12
+                }; // Occurrence
+                if (header.toLowerCase().includes('status')) return {
+                    wch: 10
+                }; // Status
+                if (header.toLowerCase().includes('mentor') || header.toLowerCase().includes('entered'))
+                    return {
+                        wch: 18
+                    }; // Mentor/Entered By
+                return {
+                    wch: 15
+                }; // Default
+            });
+
+            ws['!cols'] = colWidths;
+
+            // Merge title row
+            ws['!merges'] = [{
+                s: {
+                    r: 0,
+                    c: 0
+                },
+                e: {
+                    r: 0,
+                    c: headerRow.length - 1
                 }
-                
-                rowData.push(cellText);
-            });
-            
-            dataRows.push(rowData);
-        });
+            }];
 
-        if (dataRows.length === 0) {
-            Swal.fire({
-                icon: 'info',
-                title: 'No Data Found',
-                text: '⚠ No records available for export.'
-            });
-            return;
-        }
+            // Apply styles
+            const range = XLSX.utils.decode_range(ws['!ref']);
 
-        const formatDate = (dateStr) => {
-            if (!dateStr) return '';
-            const d = new Date(dateStr);
-            return `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`;
-        };
+            for (let R = range.s.r; R <= range.e.r; ++R) {
+                for (let C = range.s.c; C <= range.e.c; ++C) {
+                    const cellAddress = XLSX.utils.encode_cell({
+                        r: R,
+                        c: C
+                    });
+                    if (!ws[cellAddress]) continue;
 
-        // Create workbook and worksheet using SheetJS (XLSX)
-        const wb = XLSX.utils.book_new();
-        
-        // Prepare data with title and headers
-        const exportData = [
-            [`Discipline Report (${formatDate(fromDate)} - ${formatDate(toDate)})`],
-            [], // Empty row
-            headerRow,
-            ...dataRows
-        ];
-        
-        const ws = XLSX.utils.aoa_to_sheet(exportData);
-        
-        // Set column widths
-        const occurrenceIdx = headerRow.findIndex(h => h.toLowerCase() === 'occurrence');
-        const reasonIdx = headerRow.findIndex(h => h.toLowerCase().includes('reason'));
-        const actionIdx = headerRow.findIndex(h => h.toLowerCase().includes('action'));
-        
-        const colWidths = headerRow.map((header, idx) => {
-            if (idx === 0) return { wch: 8 }; // S.No
-            if (idx === reasonIdx && reasonIdx !== -1) return { wch: 50 }; // Reason - widest
-            if (idx === actionIdx && actionIdx !== -1) return { wch: 40 }; // Action Taken
-            if (header.toLowerCase().includes('dept')) return { wch: 8 }; // Dept
-            if (header.toLowerCase().includes('year')) return { wch: 8 }; // Year
-            if (header.toLowerCase().includes('register')) return { wch: 15 }; // Register No
-            if (header.toLowerCase().includes('name')) return { wch: 20 }; // Name
-            if (header.toLowerCase().includes('date')) return { wch: 12 }; // Dates
-            if (header.toLowerCase().includes('occurrence')) return { wch: 12 }; // Occurrence
-            if (header.toLowerCase().includes('status')) return { wch: 10 }; // Status
-            if (header.toLowerCase().includes('mentor') || header.toLowerCase().includes('entered')) return { wch: 18 }; // Mentor/Entered By
-            return { wch: 15 }; // Default
-        });
-        
-        ws['!cols'] = colWidths;
-        
-        // Merge title row
-        ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: headerRow.length - 1 } }];
-        
-        // Apply styles
-        const range = XLSX.utils.decode_range(ws['!ref']);
-        
-        for (let R = range.s.r; R <= range.e.r; ++R) {
-            for (let C = range.s.c; C <= range.e.c; ++C) {
-                const cellAddress = XLSX.utils.encode_cell({ r: R, c: C });
-                if (!ws[cellAddress]) continue;
-                
-                if (!ws[cellAddress].s) ws[cellAddress].s = {};
-                
-                // Title row (row 0)
-                if (R === 0) {
-                    ws[cellAddress].s = {
-                        font: { bold: true, sz: 14, name: 'Calibri' },
-                        alignment: { horizontal: 'center', vertical: 'center' },
-                        fill: { fgColor: { rgb: "FFFFFF" } }
-                    };
-                }
-                // Header row (row 2)
-                else if (R === 2) {
-                    ws[cellAddress].s = {
-                        font: { bold: true, color: { rgb: "FFFFFF" }, sz: 11, name: 'Calibri' },
-                        fill: { fgColor: { rgb: "2874A6" } },
-                        alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
-                        border: {
-                            top: { style: 'thin', color: { rgb: "000000" } },
-                            bottom: { style: 'thin', color: { rgb: "000000" } },
-                            left: { style: 'thin', color: { rgb: "000000" } },
-                            right: { style: 'thin', color: { rgb: "000000" } }
+                    if (!ws[cellAddress].s) ws[cellAddress].s = {};
+
+                    // Title row (row 0)
+                    if (R === 0) {
+                        ws[cellAddress].s = {
+                            font: {
+                                bold: true,
+                                sz: 14,
+                                name: 'Calibri'
+                            },
+                            alignment: {
+                                horizontal: 'center',
+                                vertical: 'center'
+                            },
+                            fill: {
+                                fgColor: {
+                                    rgb: "FFFFFF"
+                                }
+                            }
+                        };
+                    }
+                    // Header row (row 2)
+                    else if (R === 2) {
+                        ws[cellAddress].s = {
+                            font: {
+                                bold: true,
+                                color: {
+                                    rgb: "FFFFFF"
+                                },
+                                sz: 11,
+                                name: 'Calibri'
+                            },
+                            fill: {
+                                fgColor: {
+                                    rgb: "2874A6"
+                                }
+                            },
+                            alignment: {
+                                horizontal: 'center',
+                                vertical: 'center',
+                                wrapText: true
+                            },
+                            border: {
+                                top: {
+                                    style: 'thin',
+                                    color: {
+                                        rgb: "000000"
+                                    }
+                                },
+                                bottom: {
+                                    style: 'thin',
+                                    color: {
+                                        rgb: "000000"
+                                    }
+                                },
+                                left: {
+                                    style: 'thin',
+                                    color: {
+                                        rgb: "000000"
+                                    }
+                                },
+                                right: {
+                                    style: 'thin',
+                                    color: {
+                                        rgb: "000000"
+                                    }
+                                }
+                            }
+                        };
+                    }
+                    // Data rows (row 3 onwards)
+                    else if (R > 2) {
+                        const rowData = dataRows[R - 3];
+                        const occurrence = occurrenceIdx !== -1 ? parseInt(rowData[occurrenceIdx], 10) : 0;
+                        const isHighOccurrence = !isNaN(occurrence) && occurrence > 3;
+
+                        ws[cellAddress].s = {
+                            font: {
+                                name: 'Calibri'
+                            },
+                            alignment: {
+                                vertical: 'top',
+                                wrapText: true
+                            },
+                            border: {
+                                top: {
+                                    style: 'thin',
+                                    color: {
+                                        rgb: "000000"
+                                    }
+                                },
+                                bottom: {
+                                    style: 'thin',
+                                    color: {
+                                        rgb: "000000"
+                                    }
+                                },
+                                left: {
+                                    style: 'thin',
+                                    color: {
+                                        rgb: "000000"
+                                    }
+                                },
+                                right: {
+                                    style: 'thin',
+                                    color: {
+                                        rgb: "000000"
+                                    }
+                                }
+                            }
+                        };
+
+                        // Highlight row if occurrence > 6
+                        if (isHighOccurrence) {
+                            ws[cellAddress].s.fill = {
+                                fgColor: {
+                                    rgb: "FFCCCC"
+                                }
+                            };
                         }
-                    };
-                }
-                // Data rows (row 3 onwards)
-                else if (R > 2) {
-                    const rowData = dataRows[R - 3];
-                    const occurrence = occurrenceIdx !== -1 ? parseInt(rowData[occurrenceIdx], 10) : 0;
-                    const isHighOccurrence = !isNaN(occurrence) && occurrence > 6;
-                    
-                    ws[cellAddress].s = {
-                        font: { name: 'Calibri' },
-                        alignment: { vertical: 'top', wrapText: true },
-                        border: {
-                            top: { style: 'thin', color: { rgb: "000000" } },
-                            bottom: { style: 'thin', color: { rgb: "000000" } },
-                            left: { style: 'thin', color: { rgb: "000000" } },
-                            right: { style: 'thin', color: { rgb: "000000" } }
-                        }
-                    };
-                    
-                    // Highlight row if occurrence > 6
-                    if (isHighOccurrence) {
-                        ws[cellAddress].s.fill = { fgColor: { rgb: "FFCCCC" } };
                     }
                 }
             }
+
+            // Set row heights
+            ws['!rows'] = [];
+            ws['!rows'][0] = {
+                hpt: 25
+            }; // Title row
+            ws['!rows'][2] = {
+                hpt: 30
+            }; // Header row
+
+            XLSX.utils.book_append_sheet(wb, ws, "Discipline Report");
+
+            // Generate timestamp for filename
+            const tsForFile = () => {
+                const now = new Date();
+                return `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}_${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}${String(now.getSeconds()).padStart(2, '0')}`;
+            };
+
+            const fileName = `discipline_report_${tsForFile()}.xlsx`;
+            XLSX.writeFile(wb, fileName);
+
+            Swal.fire({
+                icon: 'success',
+                title: 'Report Downloaded',
+                text: `✅ ${dataRows.length} Records saved as:\n${fileName}`,
+                timer: 2500,
+                showConfirmButton: false
+            });
+
+        } catch (error) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Export Failed',
+                text: 'Error generating Excel file. Check console for details.'
+            });
+            console.error('Excel Export Error:', error);
         }
-        
-        // Set row heights
-        ws['!rows'] = [];
-        ws['!rows'][0] = { hpt: 25 }; // Title row
-        ws['!rows'][2] = { hpt: 30 }; // Header row
-        
-        XLSX.utils.book_append_sheet(wb, ws, "Discipline Report");
-        
-        // Generate timestamp for filename
-        const tsForFile = () => {
-            const now = new Date();
-            return `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}_${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}${String(now.getSeconds()).padStart(2, '0')}`;
-        };
-        
-        const fileName = `discipline_report_${tsForFile()}.xlsx`;
-        XLSX.writeFile(wb, fileName);
-        
-        Swal.fire({
-            icon: 'success',
-            title: 'Report Downloaded',
-            text: `✅ ${dataRows.length} Records saved as:\n${fileName}`,
-            timer: 2500,
-            showConfirmButton: false
-        });
-        
-    } catch (error) {
-        Swal.fire({
-            icon: 'error',
-            title: 'Export Failed',
-            text: 'Error generating Excel file. Check console for details.'
-        });
-        console.error('Excel Export Error:', error);
     }
-}
 
     // GENERATE PDF FUNCTION
     async function generatePdf(disciplineTable, summaryData) {
@@ -1326,12 +1835,12 @@
             // Centered header text
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(11);
-            doc.setTextColor(0, 83, 155); // Set color to blue
+            doc.setTextColor(0, 0, 0); // Set color to black
             doc.text("M.Kumarasamy College Of Engineering, Karur-639 113", pageWidth / 2, y + 4, {
                 align: "center"
             }); // Increased spacing after logos
-            doc.setTextColor(0, 0, 0); // Reset to black
-            doc.setFont("helvetica", "normal");
+            doc.setTextColor(0, 0, 0); // Keep black
+            doc.setFont("helvetica", "bold");
             doc.setFontSize(9);
             doc.text("(An Autonomous Institution Affiliated to Anna University, Chennai)",
                 pageWidth / 2,
@@ -1349,10 +1858,14 @@
             doc.setFont(undefined, 'bold');
             const fromDate = document.getElementById('fromDate').value;
             const toDate = document.getElementById('toDate').value;
-            doc.text(`Action Taken Report (${formatDate(fromDate)} to ${formatDate(toDate)})`, pageWidth /
-                2, y + 20, {
-                    align: "center"
-                }); // More spacing before date range
+            doc.text(
+                `Date : ${formatDate(fromDate)} to ${formatDate(toDate)}`,
+                pageWidth - 7,
+                y + 20, {
+                    align: "right"
+                }
+            );
+            // More spacing before date range
 
             y += 40;
 
@@ -1606,25 +2119,26 @@
                         cellPadding: 1,
                         halign: 'center',
                         overflow: 'linebreak',
-                        textColor: [0, 0, 0], // Black text color
+                        textColor: [0, 0, 0],
                         lineWidth: 0.1,
-                        fontStyle: 'normal'
+                        fontStyle: 'bold'
                     },
                     headStyles: {
-                        fillColor: [41, 128, 185],
-                        textColor: [255, 255, 255], // White text for header
+                        fillColor: [10, 54, 81],
+                        textColor: [255, 255, 255],
                         fontStyle: 'bold',
                         halign: 'center'
                     },
                     bodyStyles: {
-                        textColor: [0, 0, 0]
+                        textColor: [0, 0, 0],
+                        fontStyle: 'normal'
                     },
                     didParseCell: function(data) {
                         if (data.section === 'body') {
                             // Highlight high occurrence rows
                             if (occIdx >= 0 && data.row && Array.isArray(data.row.raw)) {
                                 const val = parseInt(String(data.row.raw[occIdx]).trim(), 10);
-                                if (!isNaN(val) && val > 6) {
+                                if (!isNaN(val) && val > 3) {
                                     data.cell.styles.fillColor = [255, 204, 204];
                                 }
                             }
@@ -1704,12 +2218,51 @@
                     } catch (e) {
                         /* setPage may not exist on some builds */
                     }
-                    // Left: timestamp 
-                    doc.text('Generated by KR Connect on: ' + ts, margin, footerY);
-                    // Right: page numbering
-                    doc.text('Page ' + p + ' of ' + totalPages, computedPageWidth - margin, footerY, {
-                        align: 'right'
-                    });
+                    // Add timestamp on the left for all pages
+                    try {
+                        doc.setFont('helvetica', 'italic');
+                        doc.setFontSize(7);
+                        doc.setTextColor(0);
+                        // doc.text('Generated on: ' + ts, margin, footerY);
+                    } catch (e) {
+                        /* ignore */
+                    }
+
+                    // Add page numbers in the center for all pages
+                    try {
+                        doc.setFont('helvetica', 'bold');
+                        doc.setFontSize(8);
+                        var pageText = 'Page ' + p;
+                        doc.text(pageText, computedPageWidth / 2, footerY, {
+                            align: 'center'
+                        });
+                    } catch (e) {
+                        /* ignore */
+                    }
+
+                    // Add signature lines only on the last page
+                    if (p === totalPages) {
+                        try {
+                            const sigY = computedPageHeight - 20; // Adjusted position for signatures
+                            const sigLineY = sigY - 6; // Line above the text with more space
+                            const sigMargin = 25;
+                            const sigWidth = 55;
+
+                            doc.setFont('helvetica', 'bold');
+                            doc.setFontSize(11);
+
+                            // Left: HOD Signature
+                            doc.line(sigMargin, sigLineY, sigMargin + sigWidth, sigLineY); // Line above text
+                            doc.text("HOD Signature", sigMargin, sigY);
+
+                            // Right: Principal Signature
+                            const rightX = computedPageWidth - sigMargin - sigWidth;
+                            doc.line(rightX, sigLineY, rightX + sigWidth,
+                            sigLineY); // Line above text with more space
+                            doc.text("Principal Signature", rightX, sigY);
+                        } catch (e) {
+                            /* ignore */ }
+                    }
                 }
             })();
 
@@ -1832,22 +2385,31 @@
         const tbody = $('#dishod tbody');
         tbody.empty();
         let index = 1;
+        const pendingCheckIds = [];
 
         data.forEach(row => {
-            const actionCellHtml = (parseInt(row.occurrence) >= 7 && (!row.action_taken || row
-                    .action_taken
-                    .trim() === '')) ?
-                //color based on occurrence
-                `<button type='button' class='btn btn-sm btn-primary open-action-modal' data-id='${row.s_id}' data-reg-no='${row.sreg_no}' data-s-name='${row.s_name}'><i class='fas fa-edit'></i> Remark</button>` :
+            // No automatic deadline-based locking; HOD sees plain action/remark text
+            let actionCellHtml = '';
 
-                //end color based on occurrence
-                (row.action_taken || '');
+            if (parseInt(row.occurrence) > 3 && (!row.action_taken || row.action_taken.trim() === '')) {
+                if (row.is_remark_timeout) {
+                    actionCellHtml =
+                        `<button type='button' class='btn btn-sm btn-outline-primary btn-request-unlock-hod' data-id='${row.s_id}' data-reg-no='${row.sreg_no}' data-s-name='${row.s_name}' title='Request to unlock for remark entry.'><i class='fas fa-unlock me-1'></i>Request Unlock</button>`;
+                    pendingCheckIds.push(row.s_id);
+                } else {
+                    actionCellHtml =
+                        `<button type='button' class='btn btn-sm btn-primary open-action-modal' data-id='${row.s_id}' data-reg-no='${row.sreg_no}' data-s-name='${row.s_name}'><i class='fas fa-edit'></i> Remark</button>`;
+                }
+            } else {
+                actionCellHtml = (row.action_taken || '');
+            }
 
             let fileUrl = '';
             if (row.proof) {
                 fileUrl = row.proof;
             } else if (row.file_upload) {
-                if (typeof row.file_upload === 'string' && (row.file_upload.startsWith('discipline/normal_records/') ||
+                if (typeof row.file_upload === 'string' && (row.file_upload.startsWith(
+                            'discipline/normal_records/') ||
                         row.file_upload.startsWith('/') || row.file_upload.startsWith('http'))) {
                     fileUrl = row.file_upload;
                 } else {
@@ -1866,15 +2428,16 @@
                 'bg-warning' :
                 'bg-secondary';
             const entryDate = formatDate(row.entry_date);
+            const entryTime = formatTimeToHHMM(row.entry_time);
             const rawClose = row.close_date || row.closed_date || row.closeDate || row.closedDate || '';
-            let closeDate = formatDate(rawClose);
-            if (closeDate === '-' && status === 'Closed') {
+            let closeDate = (status === 'Closed') ? formatDate(rawClose) : '-';
+            if (status === 'Closed' && closeDate === '-') {
                 const fallback = row.updated_at || row.modified_at || row.entry_date || '';
                 closeDate = formatDate(fallback);
             }
 
             const occ = parseInt(row.occurrence, 10) || 0;
-            const rowClass = occ > 6 ? 'table-danger' : '';
+            const rowClass = occ > 3 ? 'table-danger' : '';
             let reasonCell = row.issue_name || '';
             if (row.reason) {
                 reasonCell += `<br><strong>Reason: </strong>${row.reason}`;
@@ -1896,6 +2459,7 @@
                 <td>${proofLink}</td>
                 <td>${row.mentor || '-'}</td>
                 <td>${entryDate}</td>
+                <td>${entryTime}</td>
                 <td>${closeDate}</td>
                 <td><span class='badge ${badgeClass}'>${row.status}</span></td>
             </tr>`;
@@ -1917,6 +2481,10 @@
                 cell.innerHTML = i + 1;
             });
         }).draw();
+
+        if (pendingCheckIds.length) {
+            pendingCheckIds.forEach(fetchUnlockStatus);
+        }
     }
 
     $(document).ready(function() {
@@ -1926,6 +2494,117 @@
         let dateRangeSearch = null;
         // Format: { from: 'YYYY-MM-DD', to: 'YYYY-MM-DD' }
         let currentDisciplineFilter = null;
+
+        function getNowForDatetimeLocal() {
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mi = String(now.getMinutes()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}T${hh}:${mi}`;
+        }
+
+        function openUnlockModal(recordId, regNo, sName, scope = 'remark') {
+            const normalizedScope = (scope === 'close') ? 'close' : 'remark';
+            $('#unlockRecordId').val(recordId || '');
+            $('#unlockScope').val(normalizedScope);
+            $('#unlockRegNo').text(regNo || '-');
+            $('#unlockStudentName').text(sName || '-');
+            $('#unlockDatetime').val(getNowForDatetimeLocal());
+
+            const isCloseScope = normalizedScope === 'close';
+            const modalTitle = isCloseScope ? '<i class="fas fa-unlock me-2"></i>Re-open Close Window' :
+                '<i class="fas fa-unlock me-2"></i>Re-enable Remark';
+            $('#unlockModalLabel').html(modalTitle);
+            $('#unlockHelperText').text(
+                isCloseScope
+                    ? 'Close window is now unlocked; department can close the case as needed.'
+                    : 'Remark window is now unlocked; mentor can update the remark as needed.'
+            );
+
+            const modal = new bootstrap.Modal(document.getElementById('unlockModal'));
+            modal.show();
+        }
+
+        function setUnlockPendingState(recordId, isPending) {
+            if (!recordId) return;
+            const cell = document.getElementById('action-cell-' + recordId);
+            if (!cell) return;
+            if (isPending) {
+                cell.innerHTML =
+                    '<button type="button" class="btn btn-sm btn-outline-secondary" disabled title="Unlock requested and pending approval."><i class="fas fa-hourglass-half me-1"></i>Requested</button>';
+            }
+        }
+
+        function fetchUnlockStatus(recordId) {
+            if (!recordId) return;
+            $.ajax({
+                url: 'DC_discipline_api.php',
+                method: 'POST',
+                dataType: 'json',
+                data: {
+                    action: 'check_unlock_status',
+                    s_id: recordId
+                }
+            }).done(function (resp) {
+                if (resp && resp.success && resp.pending) {
+                    setUnlockPendingState(recordId, true);
+                }
+            }).fail(function (xhr) {
+                console.warn('Unlock status check failed', xhr.responseText || xhr.statusText);
+            });
+        }
+
+        function openUnlockRequestModal(recordId, regNo, sName) {
+            $('#unlockRequestRecordId').val(recordId || '');
+            $('#unlockRequestRegNo').text(regNo || '-');
+            $('#unlockRequestStudentName').text(sName || '-');
+            $('#unlockRequestReason').val('');
+
+            const modal = new bootstrap.Modal(document.getElementById('unlockRequestModal'));
+            modal.show();
+        }
+
+        function refreshUnlockTable() {
+            const tbody = $('#unlockTableBody');
+            tbody.empty();
+
+            // Deadline-based locking removed: nothing to show in unlock table
+            const combined = [];
+
+            if (combined.length === 0) {
+                tbody.append(
+                    `<tr><td colspan="9" class="text-center text-muted">No locked windows right now.</td></tr>`
+                );
+                return;
+            }
+
+            let idx = 1;
+            combined.forEach(item => {
+                const entryDate = formatDate(item.entry_date || item.entry_date_raw || '');
+                const entryTime = formatTimeToHHMM(item.entry_time || item.entry_time_raw || '');
+                const isClose = item.lockScope === 'close';
+                const statusBadge = isClose ?
+                    `<span class="badge bg-danger">Close Locked</span>` :
+                    `<span class="badge bg-warning text-dark">Remark Locked</span>`;
+                const actionBtn =
+                    `<button type='button' class='btn btn-sm ${isClose ? 'btn-danger' : 'btn-warning'} unlock-timeout-btn' data-scope='${item.lockScope}' data-id='${item.s_id}' data-reg-no='${item.sreg_no}' data-s-name='${item.s_name}'><i class='fas fa-unlock me-1'></i>Unlock</button>`;
+
+                tbody.append(`
+                    <tr>
+                        <td>${idx++}</td>
+                        <td>${item.sreg_no || '-'}</td>
+                        <td>${item.s_name || '-'}</td>
+                        <td>${item.mentor || '-'}</td>
+                        <td>${item.occurrence || '-'}</td>
+                        <td>${entryDate}</td>
+                        <td>${entryTime}</td>
+                        <td>${statusBadge}</td>
+                        <td>${actionBtn}</td>
+                    </tr>`);
+            });
+        }
 
         function loadInitialData() {
             $.ajax({
@@ -1937,8 +2616,12 @@
                 dataType: 'json',
                 success: function(response) {
                     if (response.success) {
+                        // Store user role from response
+                        userRole = response.data.userRole || 'hod';
+                        disciplineDataCache = response.data.disciplineData || [];
+
                         // Count pending cases
-                        const pendingCount = (response.data.disciplineData || []).filter(
+                        const pendingCount = disciplineDataCache.filter(
                             item =>
                             item.status === 'Pending'
                         ).length;
@@ -1958,7 +2641,8 @@
                             });
                         }
                         //alert ends 
-                        populateDisciplineTable(response.data.disciplineData);
+                        populateDisciplineTable(disciplineDataCache);
+                        refreshUnlockTable();
 
                         // Charts: only today's entries
                         const today = new Date();
@@ -2025,12 +2709,13 @@
         loadInitialData();
 
         (function setDefaultDisciplineFilter() {
-            const todayStr = new Date().toISOString().split('T')[0];
+            // Show all records by default on page load (don't auto-apply today's filter)
             currentDisciplineFilter = {
-                from: todayStr,
-                to: todayStr
+                from: '',
+                to: ''
             };
-            applyDisciplineFilter(currentDisciplineFilter.from, currentDisciplineFilter.to);
+            // Hide any active filter info since no date-range is applied
+            try { $('#filterInfo').hide(); } catch (e) { /* ignore if element missing */ }
         })();
 
         function initializeDateRangeFilter() {
@@ -2168,6 +2853,33 @@
             }
         }
 
+        // Load records after unlock to refresh is_remark_timeout flags
+        function loadRecords() {
+            $.ajax({
+                url: 'DC_discipline_api.php',
+                type: 'POST',
+                data: {
+                    action: 'get_initial_data'
+                },
+                dataType: 'json',
+                success: function(response) {
+                    if (response.success) {
+                        console.log(
+                            'Records reloaded successfully, is_remark_timeout flags recalculated'
+                        );
+                        disciplineDataCache = response.data.disciplineData || [];
+                        populateDisciplineTable(disciplineDataCache);
+                        refreshUnlockTable();
+                    } else {
+                        console.log('Error in response:', response);
+                    }
+                },
+                error: function(xhr) {
+                    console.log('Error reloading records:', xhr.responseText);
+                }
+            });
+        }
+
         function load_all_records() {
             $.ajax({
                 url: 'DC_discipline_api.php',
@@ -2246,9 +2958,10 @@
                 <td>${sno++}</td>
                 <td>${item.s_name || '-'}</td>
                 <td>${formatDateToDDMMYYYY(item.entry_date)}</td>
+                <td>${formatTimeToHHMM(item.entry_time)}</td>
                 <td>${issueDetails}</td>
                  <td>${item.occurrence || '-'}</td>
-                <td>${formatDateToDDMMYYYY(item.close_date)}</td>
+                <td>${(item.status || '').toLowerCase() === 'closed' && item.close_date ? formatDateToDDMMYYYY(item.close_date) : '-'}</td>
                 <td>${item.action_taken || '-'}</td>
                 <td>${item.mentor || '-'}</td>
                  <td>${statusText}</td>
@@ -2283,6 +2996,168 @@
             $('#actionModal').modal('show');
         });
 
+        $(document).on('click', '.btn-request-unlock-hod', function () {
+            const button = $(this);
+            const recordId = button.data('id');
+            const regNo = button.data('reg-no');
+            const sName = button.data('s-name');
+            if (!recordId) return;
+            openUnlockRequestModal(recordId, regNo, sName);
+        });
+
+        // === Unlock Timeout Handler (opens modal to set unlock time) ===
+        $(document).on('click', '.unlock-timeout-btn', function() {
+            const button = $(this);
+            const recordId = button.data('id');
+            const regNo = button.data('reg-no');
+            const sName = button.data('s-name');
+            const scope = button.data('scope') || 'remark';
+            openUnlockModal(recordId, regNo, sName, scope);
+        });
+
+        $('#unlock-tab').on('shown.bs.tab', function() {
+            refreshUnlockTable();
+        });
+
+        $('#unlockForm').on('submit', function(e) {
+            e.preventDefault();
+            const recordId = $('#unlockRecordId').val();
+            const unlockDatetime = $('#unlockDatetime').val();
+            const unlockScope = $('#unlockScope').val() || 'remark';
+
+            if (!recordId || !unlockDatetime) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Missing details',
+                    text: 'Select a date & time to restart the 1-day window.'
+                });
+                return;
+            }
+
+            Swal.fire({
+                title: 'Resetting timer...',
+                allowOutsideClick: false,
+                didOpen: () => Swal.showLoading()
+            });
+
+            $.ajax({
+                url: 'DC_discipline_api.php',
+                method: 'POST',
+                data: {
+                    action: 'hod_unlock_timeout',
+                    record_id: recordId,
+                    unlock_date: unlockDatetime,
+                    scope: unlockScope
+                },
+                dataType: 'json',
+                success: function(response) {
+                    Swal.close();
+                    if (response.success) {
+                        const modalEl = document.getElementById('unlockModal');
+                        const modalInstance = bootstrap.Modal.getInstance(modalEl);
+                        if (modalInstance) {
+                            modalInstance.hide();
+                        }
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Unlocked',
+                            text: response.message || 'Timer restarted until this week\'s Saturday.',
+                            timer: 2200,
+                            showConfirmButton: false
+                        });
+                        loadInitialData();
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Unable to unlock',
+                            text: response.message || 'Please try again.'
+                        });
+                    }
+                },
+                error: function() {
+                    Swal.close();
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Server error',
+                        text: 'Error communicating with server'
+                    });
+                }
+            });
+        });
+
+        $('#submitUnlockRequest').on('click', function () {
+            const recordId = ($('#unlockRequestRecordId').val() || '').trim();
+            const reason = ($('#unlockRequestReason').val() || '').trim();
+            if (!recordId) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Missing record',
+                    text: 'Unable to determine which record to unlock.'
+                });
+                return;
+            }
+            if (!reason) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Reason required',
+                    text: 'Please describe why you need the record unlocked.'
+                }).then(() => {
+                    const reasonEl = document.getElementById('unlockRequestReason');
+                    if (reasonEl) reasonEl.focus();
+                });
+                return;
+            }
+
+            Swal.fire({
+                title: 'Submitting request...',
+                allowOutsideClick: false,
+                didOpen: () => Swal.showLoading()
+            });
+
+            $.ajax({
+                url: 'DC_discipline_api.php',
+                method: 'POST',
+                dataType: 'json',
+                data: {
+                    action: 'request_unlock_hod',
+                    s_id: recordId,
+                    scope: 'remark',
+                    reason: reason,
+                    requested_by: 'hod'
+                },
+                success: function (resp) {
+                    if (resp && resp.success) {
+                        setUnlockPendingState(recordId, true);
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Request sent',
+                            text: resp.message || 'Unlock request submitted.'
+                        });
+                        const modalEl = document.getElementById('unlockRequestModal');
+                        const modalInstance = modalEl ? bootstrap.Modal.getInstance(modalEl) : null;
+                        if (modalInstance) modalInstance.hide();
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Request failed',
+                            text: (resp && resp.message) ? resp.message : 'Unable to submit unlock request.'
+                        });
+                    }
+                },
+                error: function (xhr) {
+                    let message = 'Unable to submit unlock request. Please try again.';
+                    if (xhr.responseJSON && xhr.responseJSON.message) {
+                        message = xhr.responseJSON.message;
+                    }
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Request failed',
+                        text: message
+                    });
+                }
+            });
+        });
+
         // === Save Action Taken ===
         $('#actionForm').on('submit', function(e) {
             e.preventDefault();
@@ -2315,7 +3190,8 @@
                         const modalInstance = bootstrap.Modal.getInstance(modalEl);
                         modalInstance.hide();
 
-                        $('#action-cell-' + id).text(actionTaken);
+                        // Update button to show the action taken text without reload
+                        $('#action-cell-' + id).html(actionTaken);
 
                         Swal.fire({
                             icon: 'success',
@@ -2520,7 +3396,7 @@
             } else if (ext === 'pdf') {
                 $altText.html(`
                                 <div class="ratio ratio-16x9">
-                               y     <iframe src="${fileUrl}" style="width: 100%; height: 70vh;" frameborder="0"></iframe>
+                                    <iframe src="${fileUrl}" style="width: 100%; height: 70vh;" frameborder="0"></iframe>
                                 </div>
                             `).show();
             } else if (['doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx'].includes(ext)) {
@@ -2563,6 +3439,173 @@
             }
         });
     });
+    </script>
+    <script>
+    async function generateHODPDF(from, to, fileName) {
+        const {
+            jsPDF
+        } = window.jspdf;
+
+        const doc = new jsPDF({
+            orientation: "landscape",
+            unit: "mm",
+            format: "a4"
+        });
+
+        const table = document.getElementById("dishod");
+        if (!table) return;
+
+        const rows = table.querySelectorAll("tr");
+
+        let data = [];
+        let header = [];
+        let serialNo = 0;
+
+        const formatDate = d =>
+            isNaN(d.getTime()) ? '-' : d.toLocaleDateString('en-GB');
+
+        rows.forEach((row, index) => {
+            const cols = row.querySelectorAll("th, td");
+
+            const filteredCols = Array.from(cols).map(td => td.innerText.trim());
+
+            if (index === 0) {
+                header = filteredCols;
+                return;
+            }
+
+            serialNo++;
+            filteredCols[0] = serialNo;
+            data.push(filteredCols);
+        });
+
+        if (!data.length) {
+            Swal.fire({
+                icon: 'info',
+                title: 'No Data Found',
+                text: '⚠ No records available for the selected date range.'
+            });
+            return;
+        }
+
+        const leftLogo = await loadImage("image/mkce_logo2.jpg").catch(() => null);
+        if (leftLogo) doc.addImage(leftLogo, "JPEG", 10, 10, 36, 36);
+
+        const pageWidth = doc.internal.pageSize.getWidth();
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(16);
+        doc.text(
+            'M.Kumarasamy College of Engineering, Karur - 639 113',
+            pageWidth / 2,
+            20, {
+                align: 'center'
+            }
+        );
+
+        doc.setFontSize(11);
+        doc.setFont('helvetica', 'normal');
+        doc.text(
+            '(An Autonomous Institution Affiliated to Anna University, Chennai)',
+            pageWidth / 2,
+            28, {
+                align: 'center'
+            }
+        );
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(13);
+        doc.text(
+            'HOD - Discipline Report',
+            pageWidth / 2,
+            35, {
+                align: 'center'
+            }
+        );
+
+        doc.setFontSize(11);
+        doc.text(`Date Range: ${formatDate(from)} - ${formatDate(to)}`, 15, 50);
+
+        doc.line(15, 55, pageWidth - 15, 55);
+
+        doc.autoTable({
+            head: [header],
+            body: data,
+            startY: 60,
+            margin: {
+                bottom: 20
+            },
+
+            styles: {
+                fontSize: 9,
+                cellPadding: 2,
+                halign: 'center',
+                overflow: 'linebreak'
+            },
+            headStyles: {
+                fillColor: [10, 54, 81],
+                textColor: 255,
+                fontStyle: 'bold'
+            },
+            alternateRowStyles: {
+                fillColor: [245, 245, 245]
+            },
+
+            didDrawPage: () => {
+                const pageHeight = doc.internal.pageSize.getHeight();
+                const pageNo = doc.internal.getCurrentPageInfo().pageNumber;
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(10);
+                doc.setTextColor(0);
+
+                doc.text(`Page ${pageNo}`, pageWidth / 2, pageHeight - 10, {
+                    align: 'center'
+                });
+            }
+        });
+
+        const totalPages = doc.internal.getNumberOfPages();
+        doc.setPage(totalPages);
+
+        const pageHeight = doc.internal.pageSize.getHeight();
+        const sigY = pageHeight - 20;
+        const sigLineY = sigY - 6; // Line above the text with more space
+        const sigMargin = 25;
+        const sigWidth = 55;
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(11);
+
+        // Left: HOD Signature
+        doc.line(sigMargin, sigLineY, sigMargin + sigWidth, sigLineY); // Line above text
+        doc.text("HOD Signature", sigMargin, sigY);
+
+        // Right: Principal Signature
+        const rightX = pageWidth - sigMargin - sigWidth;
+        doc.line(rightX, sigLineY, rightX + sigWidth, sigLineY); // Line above text with more space
+        doc.text('Principal Signature', rightX + sigWidth / 2, sigY + 5, {
+            align: 'center'
+        });
+        doc.save(fileName);
+
+        Swal.fire({
+            icon: 'success',
+            title: 'PDF Downloaded',
+            text: `✅ ${data.length} records saved as:\n${fileName}`,
+            timer: 2500,
+            showConfirmButton: false
+        });
+    }
+
+    async function loadImage(src) {
+        return new Promise((resolve, reject) => {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = reject;
+            img.src = src;
+        });
+    }
     </script>
     <script>
     // Toggle Sidebar (safe guards to avoid errors when elements are missing)

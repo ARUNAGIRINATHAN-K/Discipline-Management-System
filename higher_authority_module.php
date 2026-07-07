@@ -21,7 +21,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <link href="https://cdn.jsdelivr.net/npm/@sweetalert2/theme-bootstrap-5/bootstrap-5.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
 
     <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
@@ -43,6 +43,23 @@
             --light-bg: #f8f9fc;
             --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
             --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Ensure modals sit above any custom overlays/loaders */
+        .modal {
+            position: fixed;
+            z-index: 2050;
+        }
+
+        /* Remove backdrop entirely so no dark overlay appears */
+        .modal-backdrop,
+        .modal-backdrop.show,
+        .modal-backdrop.fade {
+            opacity: 0 !important;
+            background: transparent !important;
+            pointer-events: none !important;
+            display: none !important;
+            z-index: -1 !important;
         }
 
         /* High Authority search table: prefer horizontal scrolling rather than wrapping.
@@ -199,7 +216,7 @@
             }
 
             .modal.show {
-                z-index: 1055;
+                z-index: 2050;
             }
 
             .brand-logo {
@@ -727,7 +744,6 @@
                                         class="bi bi-exclamation-triangle-fill tab-icon"></i> Suspension</span>
                             </a>
                         </li>
-
                         <!--high authority search tab-->
                         <li class="nav-item" role="presentation">
                             <a class="nav-link" data-bs-toggle="tab" id="high_auth_search-tab" href="#high_auth_search"
@@ -768,8 +784,7 @@
                                 </button>
 
                                 <!-- Download Button (same functionality) -->
-                                <button class="btn btn-outline-primary ms-auto"
-                                    onclick="openExportModal('discipline')">
+                                <button class="btn btn-outline-primary ms-auto" onclick="openExportModal('discipline')">
                                     <i class="fas fa-download me-2"></i> Download Report
                                 </button>
 
@@ -790,6 +805,7 @@
                                             <th>Proof</th>
                                             <th>Mentor</th>
                                             <th>Entry Date</th>
+                                            <th>Entry Time</th>
                                             <th>Close Date</th>
                                             <th>Status</th>
 
@@ -828,6 +844,7 @@
                                 </table>
                             </div>
                         </div>
+
                         <!-- High Auth Search Record Tab -->
                         <div class="tab-pane fade" id="high_auth_search" role="tabpanel">
                             <!-- Filter Card-->
@@ -858,6 +875,7 @@
                                                         <th>S.No</th>
                                                         <th>Student Name</th>
                                                         <th>Entry Date</th>
+                                                        <th>Entry Time</th>
                                                         <th>Issue</th>
                                                         <th>Occurrence</th>
                                                         <th>Close Date</th>
@@ -918,7 +936,6 @@
                                 </div>
                             </div>
                         </div>
-
                     </div>
                 </div>
 
@@ -973,7 +990,7 @@
                 // });
 
                 // Toggle Sidebar (safe, guarded)
-                (function() {
+                (function () {
                     const hamburger = document.getElementById('hamburger');
                     const sidebar = document.getElementById('sidebar');
                     const body = document.body;
@@ -1052,7 +1069,7 @@
 
 
                 // to navigate tabs page
-                $(document).on('click', '#DC-tabs-anchortag', function(e) {
+                $(document).on('click', '#DC-tabs-anchortag', function (e) {
                     e.preventDefault();
 
                     $('#DC_dashboard_section').hide();
@@ -1065,7 +1082,7 @@
                 });
                 // navigate to dashboard back
 
-                $(document).on('click', '#Go-back-DC-Dashboard-anchortag', function(e) {
+                $(document).on('click', '#Go-back-DC-Dashboard-anchortag', function (e) {
                     e.preventDefault();
 
                     $('#DC_dashboard_section').show();
@@ -1078,8 +1095,8 @@
 
                 });
                 // When the High Authority Search tab becomes visible, force DataTable to recalc columns
-                $('#high_auth_search-tab').on('shown.bs.tab', function() {
-                    setTimeout(function() {
+                $('#high_auth_search-tab').on('shown.bs.tab', function () {
+                    setTimeout(function () {
                         try {
                             if (window.highauthSearchTable) {
                                 window.highauthSearchTable.columns.adjust();
@@ -1091,7 +1108,7 @@
                 });
 
                 // Also adjust on window resize to keep layout correct
-                window.addEventListener('resize', function() {
+                window.addEventListener('resize', function () {
                     try {
                         if (window.highauthSearchTable) window.highauthSearchTable.columns.adjust();
                     } catch (e) {
@@ -1194,6 +1211,13 @@
                     return `${dd}-${mm}-${yyyy}`;
                 }
 
+                function formatTimeToHHMM(timeString) {
+                    if (!timeString) return '----';
+                    const t = String(timeString).trim();
+                    if (!t || t === '-' || t === '---') return '----';
+                    return t.length >= 5 ? t.substring(0, 5) : t;
+                }
+
                 function escapeHtml(value) {
                     if (value === null || value === undefined) return '-';
                     return String(value)
@@ -1207,7 +1231,7 @@
                 function fetchDashboardStats() {
                     $.post('DC_discipline_api.php', {
                         action: 'get_highauth_dashboard_stats'
-                    }, function(response) {
+                    }, function (response) {
                         if (response && response.success) {
                             $('#totalStrength').text(response.data.totalStrength);
                             $('#todayCount').text(response.data.todayCount);
@@ -1216,7 +1240,7 @@
                         } else {
                             console.error('Dashboard data load failed:', response && response.error);
                         }
-                    }, 'json').fail(function(xhr, status, err) {
+                    }, 'json').fail(function (xhr, status, err) {
                         console.error('Failed to fetch dashboard stats:', status, err, xhr && xhr.responseText);
                     });
                 }
@@ -1232,7 +1256,7 @@
                             action: 'get_highauth_suspension_data'
                         },
                         dataType: 'json',
-                        success: function(response) {
+                        success: function (response) {
                             if (response.success) {
                                 const tbody = $('#highauthsuspensionTable tbody');
                                 tbody.empty();
@@ -1293,23 +1317,23 @@
                                         }
                                     },
                                     columnDefs: [{
-                                            className: 'dtr-control',
-                                            orderable: false,
-                                            targets: 0
-                                        },
-                                        {
-                                            responsivePriority: 1,
-                                            targets: 1
-                                        }, // Register
-                                        {
-                                            responsivePriority: 2,
-                                            targets: 2
-                                        } // Name
+                                        className: 'dtr-control',
+                                        orderable: false,
+                                        targets: 0
+                                    },
+                                    {
+                                        responsivePriority: 1,
+                                        targets: 1
+                                    }, // Register
+                                    {
+                                        responsivePriority: 2,
+                                        targets: 2
+                                    } // Name
                                     ]
                                 });
                             } else alert('Error loading suspension data: ' + response.error);
                         },
-                        error: function() {
+                        error: function () {
                             alert('Error loading suspension data: Server error.');
                         }
                     });
@@ -1346,10 +1370,10 @@
 
                         academicTable.rows({
                             search: 'applied'
-                        }).every(function(rowIdx) {
+                        }).every(function (rowIdx) {
                             const rowData = [];
                             rowData.push(rowIdx + 1); // Sequential S.No override
-                            $(this.node()).find('td').each(function(index) {
+                            $(this.node()).find('td').each(function (index) {
                                 if (index === 0) return; // Skip original S.No column
                                 const $cell = $(this);
                                 if ($cell.find('a').length) {
@@ -1423,458 +1447,231 @@
 
                 async function generatePdf(disciplineTable, summaryData) {
                     try {
-                        const {
-                            jsPDF
-                        } = window.jspdf;
+                        const { jsPDF } = window.jspdf;
                         const doc = new jsPDF('p', 'mm', 'a4');
+
                         const pageWidth = doc.internal.pageSize.getWidth();
+                        const pageHeight = doc.internal.pageSize.getHeight();
                         const margin = 7;
-                        let y = 11; // Increased initial spacing
+                        let y = 11;
 
-                        // === Header: left logo, centered text, right logo ===
-                        const loadImage = (src) => {
-                            return new Promise((resolve) => {
-                                const img = new Image();
-                                img.onload = () => resolve(img);
-                                img.onerror = () => resolve(null);
-                                img.src = src;
-                            });
-                        };
+                        /* =========================
+                           HEADER
+                        ========================= */
 
-                        const [leftImg, rightImg] = await Promise.all([
-                            loadImage('image/mkce_logo2.jpg'),
-                            /*                             loadImage('image/kr.jpg')
-                             */
-                        ]);
-                        // Left logo (MKCE) - larger size
-                        const leftLogoW = 28; // width in mm
-                        const leftLogoH = 25; // height in mm
-                        /*  // Right logo (KR) - smaller size
-                         const rightLogoW = 20; // width in mm
-                         const rightLogoH = 20; // height in mm */
-                        try {
-                            if (leftImg) doc.addImage(leftImg, leftImg.src.toLowerCase().endsWith('.png') ? 'PNG' :
-                                'JPEG', margin, y - 4, leftLogoW, leftLogoH);
-                        } catch (e) {
-                            /* ignore */
-                        }
-
-                        // draw right logo if available
-                        try {
-                            if (rightImg) doc.addImage(rightImg, rightImg.src.toLowerCase().endsWith('.png') ? 'PNG' :
-                                'JPEG', pageWidth - margin - rightLogoW, y - 6, rightLogoW, rightLogoH);
-                        } catch (e) {
-                            /* ignore */
-                        }
-                        try {
-                            if (rightImg) {
-                                const rx = pageWidth - margin - logoW;
-                                doc.addImage(rightImg, rightImg.src.toLowerCase().endsWith('.png') ? 'PNG' : 'JPEG', rx,
-                                    y - 6, logoW, logoH);
-                            }
-                        } catch (e) {
-                            /* ignore */
-                        }
-
-                        // Centered header text
-                        doc.setFont('helvetica', 'bold');
-                        doc.setFontSize(11);
-                        // College Name
-                        doc.setTextColor(0, 83, 155); // Set color to blue
-                        doc.text("M.Kumarasamy College Of Engineering, Karur-639 113", pageWidth / 2, y + 4, {
-                            align: "center"
-                        }); // Increased spacing after logos
-                        doc.setTextColor(0, 0, 0); // Reset to black
-                        doc.setFont("helvetica", "normal");
-                        doc.setFontSize(9);
-                        // Sub-header
-                        doc.text("(An Autonomous Institution Affiliated to Anna University, Chennai)",
-                            pageWidth / 2,
-                            y + 9, {
-                                align: 'center'
-                            });
-                        doc.setTextColor(0); // Reset back to black
-                        doc.setFontSize(9);
-                        doc.setFont(undefined, 'bold')
-                        doc.text("Overall Discipline Activities", pageWidth / 2, y + 15, {
-                            align: "center"
+                        const loadImage = (src) => new Promise(resolve => {
+                            const img = new Image();
+                            img.onload = () => resolve(img);
+                            img.onerror = () => resolve(null);
+                            img.src = src;
                         });
-                        // More spacing between lines
+
+                        const leftImg = await loadImage('image/mkce_logo2.jpg');
+                        if (leftImg) doc.addImage(leftImg, 'JPEG', margin, y - 4, 28, 25);
+
+                        doc.setFont('helvetica', 'bold');
+                        doc.setFontSize(15);
+                        doc.text(
+                            "M.Kumarasamy College Of Engineering, Karur-639 113",
+                            pageWidth / 2, y + 4, { align: "center" }
+                        );
+
+                        doc.setFontSize(11);
+                        doc.setFont('helvetica', 'normal');
+                        doc.text(
+                            "(An Autonomous Institution Affiliated to Anna University, Chennai)",
+                            pageWidth / 2, y + 9, { align: "center" }
+                        );
+
+                        doc.setFontSize(12);
+                        doc.setFont('helvetica', 'bold');
+                        doc.text("Overall Discipline Activities", pageWidth / 2, y + 15, { align: "center" });
+
+                        /* ===== DATE (RIGHT SIDE) ===== */
+                        const reportDate = new Date().toLocaleDateString('en-GB');
                         doc.setFontSize(9);
-                        doc.setFont(undefined, 'bold');
-                        const fromDate = document.getElementById('fromDate').value;
-                        const toDate = document.getElementById('toDate').value;
-                        doc.text(`Action Taken Report (${formatDate(fromDate)} to ${formatDate(toDate)})`, pageWidth /
-                            2, y + 20, {
-                                align: "center"
-                            }); // More spacing before date range
+                        doc.text(`Date : ${reportDate}`, pageWidth - margin, y + 22, { align: "right" });
 
-                        // Add more spacing before summary section
-                        y += 40;
+                        y += 45;
 
-                        // === Summary & Bar Chart ===
-                        // Fetch total students count directly from API so PDF always has correct value.
-                        var totalStrength = 0;
+                        /* =========================
+                           SUMMARY DATA
+                        ========================= */
+
+                        let totalStrength = 0;
                         try {
                             $.ajax({
                                 url: 'DC_discipline_api.php?action=highauth_get_total_students',
-                                method: 'GET',
-                                dataType: 'json',
-                                async: false, // synchronous to ensure value available for PDF rendering
-                                success: function(resp) {
-                                    if (resp && resp.success) {
-                                        totalStrength = parseInt(resp.total || 0, 10);
-                                    } else if (resp && typeof resp.total !== 'undefined') {
-                                        totalStrength = parseInt(resp.total || 0, 10);
-                                    } else {
-                                        const el = document.getElementById('totalStrength');
-                                        totalStrength = el ? parseInt(el.innerText || '0', 10) : 0;
-                                    }
-                                },
-                                error: function() {
-                                    const el = document.getElementById('totalStrength');
-                                    totalStrength = el ? parseInt(el.innerText || '0', 10) : 0;
-                                }
+                                async: false,
+                                success: r => totalStrength = parseInt(r.total || 0, 10)
                             });
-                        } catch (e) {
-                            const el = document.getElementById('totalStrength');
-                            totalStrength = el ? parseInt(el.innerText || '0', 10) : 0;
-                        }
-                        const recordsInPdf = disciplineTable.rows({
-                            search: 'applied'
-                        }).count();
+                        } catch { }
 
-                        // Calculate data for bar chart: prefer timing label when available
+                        const recordsInPdf = disciplineTable.rows({ search: 'applied' }).count();
+
+                        /* =========================
+                           BAR CHART DATA
+                        ========================= */
+
                         const reasonCounts = {};
-                        disciplineTable.rows({
-                            search: 'applied'
-                        }).every(function() {
-                            // Use DOM cell text to get the rendered Reason column (safer when HTML present)
-                            const node = this.node();
-                            const $cells = $(node).find('td');
-                            // Heuristic: Issue/Reason is usually in the 5th visible column (index 4)
-                            const issueCell = $cells.eq(4);
-                            let issueText = issueCell.text() || '';
-                            // Normalize newlines and remove leading spaces after breaks
-                            issueText = issueText.replace(/\n\s+/g, '\n').trim();
-
-                            // If a Time range exists in the text, extract it to use as the label
-                            const timeMatch = issueText.match(/([0-9]{1,2}:[0-9]{2}\s*(?:AM|PM)\s*-\s*[0-9]{1,2}:[0-9]{2}\s*(?:AM|PM))/i);
-                            let label;
-                            if (timeMatch) {
-                                label = timeMatch[1].trim();
-                            } else {
-                                // fallback to first line (short reason)
-                                label = (issueText.split('\n')[0] || issueText).trim();
-                            }
-
-                            if (label) {
-                                reasonCounts[label] = (reasonCounts[label] || 0) + 1;
-                            }
+                        disciplineTable.rows({ search: 'applied' }).every(function () {
+                            const text = $(this.node()).find('td').eq(4).text().trim();
+                            if (text) reasonCounts[text] = (reasonCounts[text] || 0) + 1;
                         });
 
-                        // Create a new canvas for PDF
-                        const tempCanvas = document.createElement('canvas');
-                        tempCanvas.width = 600;
-                        tempCanvas.height = 400;
-                        document.body.appendChild(tempCanvas);
+                        const labels = Object.keys(reasonCounts);
+                        const values = Object.values(reasonCounts);
 
-                        // Create new chart specifically for PDF
-                        new Chart(tempCanvas, {
-                            type: 'bar',
-                            data: {
-                                labels: Object.keys(reasonCounts),
-                                datasets: [{
-                                    label: 'Count',
-                                    data: Object.values(reasonCounts),
-                                    backgroundColor: ['#1abc9c', '#2ecc71', '#3498db', '#f39c12',
-                                        '#e74c3c'
-                                    ]
-                                }]
-                            },
-                            options: {
-                                responsive: false,
-                                animation: false,
-                                plugins: {
-                                    legend: {
-                                        display: false
-                                    }
+                        const barColors = [
+                            '#1abc9c', '#3498db', '#9b59b6',
+                            '#f39c12', '#e74c3c', '#2ecc71'
+                        ];
+
+                        const contentWidth = pageWidth - margin * 2;
+                        const halfWidth = (contentWidth - 5) / 2;
+
+                        /* =========================
+                           SUMMARY BOX (LEFT)
+                        ========================= */
+
+                        doc.rect(margin, y, halfWidth, 30);
+                        doc.setFontSize(13);
+                        doc.setFont('helvetica', 'bold');
+                        doc.text("Summary", margin + 5, y + 8);
+
+                        doc.setFontSize(11);
+                        doc.setFont('helvetica', 'normal');
+                        doc.text(`Total Strength : ${totalStrength}`, margin + 5, y + 16);
+                        doc.text(`Records Recorded : ${recordsInPdf}`, margin + 5, y + 24);
+
+                        /* =========================
+                           BAR CHART (RIGHT)
+                        ========================= */
+
+                        const canvas = document.createElement('canvas');
+                        canvas.width = 700;
+                        canvas.height = 400;
+                        document.body.appendChild(canvas);
+
+                        await new Promise(resolve => {
+                            new Chart(canvas, {
+                                type: 'bar',
+                                data: {
+                                    labels,
+                                    datasets: [{
+                                        data: values,
+                                        backgroundColor: barColors
+                                    }]
                                 },
-                                scales: {
-                                    y: {
-                                        beginAtZero: true,
-                                        ticks: {
-                                            stepSize: 1,
-                                            font: {
-                                                size: 14
-                                            }
+                                options: {
+                                    responsive: false,
+                                    animation: {
+                                        duration: 0,
+                                        onComplete: () => {
+                                            const img = canvas.toDataURL('image/png', 1.0);
+                                            doc.addImage(img, margin + halfWidth + 5, y, halfWidth, 30);
+                                            document.body.removeChild(canvas);
+                                            resolve();
                                         }
                                     },
-                                    x: {
-                                        ticks: {
-                                            font: {
-                                                size: 14
-                                            }
-                                        }
+                                    plugins: {
+                                        legend: { display: false }
+                                    },
+                                    scales: {
+                                        y: { beginAtZero: true }
                                     }
                                 }
-                            }
+                            });
                         });
 
-                        const contentWidth = pageWidth - 2 * margin;
-                        const halfWidth = (contentWidth - 5) / 2;
-                        const boxHeight = 30;
-                        const boxY = y;
+                        y += 40;
 
-                        // Left Summary Box
-                        doc.setDrawColor(0);
-                        doc.rect(margin, boxY, halfWidth, boxHeight);
-                        doc.setFont('helvetica', 'bold');
-                        doc.setFontSize(13);
-                        doc.text("Summary", margin + 5, boxY + 8);
-                        doc.setFont('helvetica', 'normal');
-                        doc.setFontSize(12);
+                        //      doc.setLineWidth(0.1);
 
-                        const textY = boxY + 16;
-                        doc.text("Total Strength:", margin + 5, textY);
-                        doc.text(String(totalStrength), margin + 70, textY);
-                        doc.text("Records in Selected Date Range:", margin + 5, textY + 8);
-                        doc.text(String(recordsInPdf), margin + 70, textY + 8);
+                        // Draw line: line(startX, startY, endX, endY)
+                        // This draws a line from the left margin (15) to the right margin (pageWidth - 15)
+                        //doc.line(10, 40, pageWidth - 10, 40);
 
-                        // Add the chart image to PDF
-                        try {
-                            const chartImg = tempCanvas.toDataURL('image/png', 1.0);
-                            doc.addImage(chartImg, margin + halfWidth + 5, boxY, halfWidth, 40);
-                        } catch (error) {
-                            console.error("Error adding chart to PDF:", error);
-                        } finally {
-                            // Clean up
-                            document.body.removeChild(tempCanvas);
-                        }
+                        // Optional: Reset line width back to default so it doesn't affect tables/other shapes
+                        //doc.setLineWidth(0.2);
 
-                        // Move cursor below summary/chart
-                        y = boxY + boxHeight + 20;
 
-                        // === Table Data ===
-                        // Determine header elements from the passed DataTable instance (if provided)
-                        const tableNode = (disciplineTable && typeof disciplineTable.table === 'function') ?
-                            disciplineTable
-                            .table().node() : document.getElementById('dishighauth');
+
+                        /* =========================
+                           TABLE
+                        ========================= */
+
                         const headers = [
-                            Array.from(tableNode.querySelectorAll('thead th')).map((th, idx) => idx === 0 ? 'S.No' :
-                                th.innerText.trim())
+                            Array.from(
+                                disciplineTable.table().node().querySelectorAll('thead th')
+                            ).map((th, i) => i === 0 ? 'S.No' : th.innerText.trim())
                         ];
-                        const occIdx = headers[0].findIndex(h => h && h.toLowerCase() === 'occurrence');
-                        const reasonIdxHeader = headers[0].findIndex(h => h && h.toLowerCase() === 'reason');
 
                         const body = [];
-                        let recordCount = 0;
+                        let sno = 1;
 
-                        // Find reason column index (used to normalize spacing for Time/Place lines)
-                        const reasonIdx = headers[0].findIndex(h => h && h.toLowerCase() === 'reason');
-
-                        // Build body rows from the DataTable rows (already filtered by dateRangeSearch)
-                        disciplineTable.rows({
-                            search: 'applied'
-                        }).every(function(rowIdx) {
-                            const rowData = [];
-                            recordCount++;
-                            rowData.push(recordCount); // Sequential S.No
-                            $(this.node()).find('td').each(function(index) {
-                                if (index === 0) return; // skip original S.No
-                                const $cell = $(this);
-                                // If cell contains a link (proof), mark as Yes/No
-                                if ($cell.find('a').length) {
-                                    rowData.push('Yes');
-                                    return;
-                                }
-                                // Normalize Reason cell: read HTML so <br> becomes newline and tags removed for PDF
-                                let cellHtml = $cell.html() || '';
-
-                                // Convert <br> tags to newline
-                                let cellText = cellHtml.replace(/<br\s*\/?>/gi, '\n');
-
-                                // Remove <strong> and other HTML tags but keep spacing
-                                cellText = cellText
-                                    .replace(/<\/?strong>/gi, '') // remove strong tags
-                                    .replace(/<\/?[^>]+>/g, '') // remove other tags but keep text
-                                    .replace(/&nbsp;/g, ' '); // keep spaces
-
-                                // IMPORTANT: DO NOT TRIM → this preserves indentation & alignment exactly
-                                // DO NOT touch spaces or line formatting
-
-                                // For Reason column: keep formatting exactly as HTML
-                                if (index === reasonIdx) {
-                                    // Only fix accidental extra blank lines, but DO NOT trim internal spacing
-                                    cellText = cellText.replace(/\n{3,}/g, '\n\n');
-                                }
-
-                                // Push final text exactly as-is
-                                rowData.push(cellText);
-
+                        disciplineTable.rows({ search: 'applied' }).every(function () {
+                            const row = [];
+                            row.push(sno++);
+                            $(this.node()).find('td').each((i, td) => {
+                                if (i === 0) return;
+                                row.push(td.innerText.trim());
                             });
-                            body.push(rowData);
+                            body.push(row);
                         });
 
-                        // === Render Table or No Records Message ===
-                        let finalY = y;
-                        if (!body.length) {
-                            doc.setFont('helvetica', 'bold');
-                            doc.setFontSize(12);
-                            doc.text("No records found for the selected date range.", pageWidth / 2, y, {
-                                align: "center"
-                            });
-                            finalY = y + 10;
-                        } else {
-                            // Reserve some space at the bottom so autoTable doesn't collide with footer
-                            const footerReserve = 18; // mm from bottom (adjust if you want more/less space)
-                            const table = doc.autoTable({
-                                columnStyles: {
-                                    2: {
-                                        cellWidth: 20
-                                    },
-                                    4: {
-                                        cellWidth: 42
-                                    },
-                                    6: {
-                                        cellWidth: 15
-                                    },
-                                    8: {
-                                        cellWidth: 20
-                                    }
-                                },
-                                startY: y,
-                                head: headers,
-                                body: body,
-                                theme: 'striped',
-                                styles: {
-                                    fontSize: 7,
-                                    cellPadding: 1,
-                                    halign: 'center',
-                                    overflow: 'linebreak',
-                                    textColor: [0, 0, 0], //black text
-                                    lineWidth: 0.1,
-                                    fontStyle: 'normal'
-                                },
-                                headStyles: {
-                                    fillColor: [40, 116, 166],
-                                    textColor: [255, 255, 255], // White text for header
-                                    fontStyle: 'bold',
-                                    halign: 'center'
-                                },
-
-                                didParseCell: function(data) {
-                                    if (data.section === 'body') {
-                                        if (occIdx >= 0) {
-                                            const val = data.row && Array.isArray(data.row.raw) ? parseInt(
-                                                String(data.row.raw[occIdx]).trim(), 10) : NaN;
-                                            if (!isNaN(val) && val > 6) {
-                                                data.cell.styles.fillColor = [255, 204, 204];
-                                            }
-                                        }
-
-                                        // Left-align Reason column in the PDF table
-                                        if (reasonIdxHeader >= 0 && data.column && data.column.index === reasonIdxHeader) {
-                                            data.cell.styles.halign = 'left';
-                                            // ensure text doesn't get centered vertically
-                                            data.cell.styles.valign = 'top';
-                                        }
-                                    }
-                                },
-                                margin: {
-                                    left: margin,
-                                    right: margin,
-                                    bottom: footerReserve
-                                },
-                                tableWidth: 'auto'
-                            });
-                            //finalY = doc.lastAutoTable.finalY + 8;
-                        }
-
-                        // === Footer: timestamp left + page numbers right on every page ===
-                        doc.setFont('helvetica', 'italic', 'bold');
-                        doc.setFontSize(7);
-                        doc.setTextColor(0); // black color
-
-                        // Determine page size helpers
-                        var computedPageWidth = (typeof pageWidth !== 'undefined') ? pageWidth : (doc.internal && doc.internal.pageSize && (doc.internal.pageSize.getWidth ? doc.internal.pageSize.getWidth() : doc.internal.pageSize.width)) || 210;
-                        var computedPageHeight = (typeof pageHeight !== 'undefined') ? pageHeight : (doc.internal && doc.internal.pageSize && (doc.internal.pageSize.getHeight ? doc.internal.pageSize.getHeight() : doc.internal.pageSize.height)) || 297;
-
-                        // Get total pages (compatible with different jspdf builds)
-                        var totalPages = 1;
-                        if (doc && typeof doc.getNumberOfPages === 'function') {
-                            try {
-                                totalPages = doc.getNumberOfPages();
-                            } catch (e) {
-                                /* ignore */
+                        doc.autoTable({
+                            startY: y,
+                            head: headers,
+                            body: body,
+                            theme: 'striped',
+                            styles: {
+                                fontSize: 7,
+                                cellPadding: 1,
+                                halign: 'center'
+                            },
+                            headStyles: {
+                                fillColor: [10, 54, 81],
+                                textColor: 255
+                            },
+                            margin: { left: margin, right: margin },
+                            didDrawPage: () => {
+                                doc.setFontSize(7);
+                                doc.text(
+                                    `Page ${doc.internal.getCurrentPageInfo().pageNumber}`,
+                                    pageWidth / 2,
+                                    pageHeight - 8,
+                                    { align: 'center' }
+                                );
                             }
-                        } else if (doc && doc.internal && typeof doc.internal.getNumberOfPages === 'function') {
-                            try {
-                                totalPages = doc.internal.getNumberOfPages();
-                            } catch (e) {
-                                /* ignore */
-                            }
-                        } else if (doc && doc.internal && doc.internal.pages) {
-                            try {
-                                totalPages = Object.keys(doc.internal.pages).length;
-                            } catch (e) {
-                                /* ignore */
-                            }
-                        }
+                        });
 
-                        // Footer Y position (10mm from bottom). Using mm units in most jsPDF setups.
-                        var footerY = computedPageHeight - 10;
+                        /* =========================
+                           SIGNATURE
+                        ========================= */
 
-                        // Prepare a single timestamp in DD-MM-YYYY hh:mm:ss AM/PM format and stamp on every page
-                        (function() {
-                            var now = new Date();
-                            var dd = String(now.getDate()).padStart(2, '0');
-                            var mm = String(now.getMonth() + 1).padStart(2, '0');
-                            var yyyy = now.getFullYear();
-                            var hr = now.getHours();
-                            var ampm = hr >= 12 ? 'PM' : 'AM';
-                            hr = hr % 12;
-                            hr = hr ? hr : 12; // convert 0 to 12
-                            var hh = String(hr).padStart(2, '0');
-                            var min = String(now.getMinutes()).padStart(2, '0');
-                            var sec = String(now.getSeconds()).padStart(2, '0');
-                            var ts = dd + '-' + mm + '-' + yyyy + ' ' + hh + ':' + min + ':' + sec + ' ' + ampm;
+                        doc.setPage(doc.internal.getNumberOfPages());
+                        doc.setFontSize(11);
+                        doc.setFont('helvetica', 'bold');
+                        doc.text("Principal Signature", pageWidth - 50, pageHeight - 20);
 
-                            for (var p = 1; p <= totalPages; p++) {
-                                try {
-                                    doc.setPage(p);
-                                } catch (e) {
-                                    /* setPage may not exist on some builds */
-                                }
-                                // Left: timestamp (identical on every page)
-                                doc.text('Generated by KR Connect on: ' + ts, margin, footerY);
-                                // Right: page numbering
-                                doc.text('Page ' + p + ' of ' + totalPages, computedPageWidth - margin, footerY, {
-                                    align: 'right'
-                                });
-                            }
-                        })();
+                        doc.save(`discipline_report_${Date.now()}.pdf`);
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'PDF Generated',
+                            text: `${body.length} records exported successfully`,
+                            timer: 2000,
+                            showConfirmButton: false
+                        });
 
-                        // === Save PDF ===
-                        const fileName = `discipline_report_${tsForFile()}.pdf`;
-                        doc.save(fileName);
-                        if (window.Swal) {
-                            Swal.fire({
-                                icon: 'success',
-                                title: 'PDF Downloaded',
-                                text: `✅ ${recordCount} Records saved as:\n${fileName}`,
-                                timer: 2500,
-                                showConfirmButton: false
-                            });
-                        } else {
-                            alert('PDF Downloaded\n' + recordCount + ' records saved as: ' + fileName);
-                        }
 
-                    } catch (error) {
-                        alert("Error generating PDF. Please check the console.");
-                        console.error(error);
+                    } catch (e) {
+                        console.error(e);
+                        alert("PDF generation failed");
                     }
                 }
+
+
 
                 // Render pie chart with fix for labels (reason)
                 function renderPieChart(data) {
@@ -1939,7 +1736,7 @@
                     const tbody = $('#dishighauth tbody');
                     tbody.empty();
 
-                     let index=1;
+                    let index = 1;
                     data.forEach(row => {
                         // Always display the action_taken text. If empty, show a muted dash.
                         const actionCellHtml = (row.action_taken && String(row.action_taken).trim() !== '') ?
@@ -1951,7 +1748,7 @@
                             fileUrl = row.proof;
                         } else if (row.file_upload) {
                             if (typeof row.file_upload === 'string' && (row.file_upload.startsWith('discipline/normal_records/') ||
-                                    row.file_upload.startsWith('/') || row.file_upload.startsWith('http'))) {
+                                row.file_upload.startsWith('/') || row.file_upload.startsWith('http'))) {
                                 fileUrl = row.file_upload;
                             } else {
                                 fileUrl = 'discipline/normal_records/' + row.file_upload;
@@ -1969,6 +1766,7 @@
                             'bg-warning' :
                             'bg-secondary';
                         const entryDate = formatDate(row.entry_date);
+                        const entryTime = formatTimeToHHMM(row.entry_time);
                         const rawClose = row.close_date || row.closed_date || row.closeDate || row.closedDate || '';
                         let closeDate = formatDate(rawClose);
                         if (closeDate === '-' && status === 'Closed') {
@@ -1997,7 +1795,7 @@
                                 reasonCell += `<br><strong>Place:</strong> ${escapeHtml(row.remarks)}`;
                             }
                         }
-                       
+
                         const tr = `
               //color based on occurrence
                     <tr class='${rowClass}'>
@@ -2012,6 +1810,7 @@
                 <td>${proofLink}</td>
                 <td>${row.mentor || '-'}</td>
                 <td>${entryDate}</td>
+                <td>${entryTime}</td>
                 <td>${closeDate}</td>
                 <td><span class='badge ${badgeClass}'>${row.status}</span></td>
             
@@ -2027,28 +1826,62 @@
                     });
 
                     // Recalculate S.No on every draw/order/search so numbering stays 1..N
-                    window.academicTable.on('order.dt search.dt draw.dt', function() {
+                    window.academicTable.on('order.dt search.dt draw.dt', function () {
                         try {
                             const info = window.academicTable.page.info();
                             // Number rows continuously across pages (start index + position on current page)
                             window.academicTable.column(0, {
                                 page: 'current'
-                            }).nodes().each(function(cell, i) {
+                            }).nodes().each(function (cell, i) {
                                 cell.innerHTML = i + 1 + (info.start || 0);
                             });
                         } catch (e) {
                             // fallback: number visible rows 1..n
                             window.academicTable.column(0, {
                                 page: 'current'
-                            }).nodes().each(function(cell, i) {
+                            }).nodes().each(function (cell, i) {
                                 cell.innerHTML = i + 1;
                             });
                         }
                     }).draw();
                 }
 
-                $(document).ready(function() {
+                $(document).ready(function () {
                     loadSuspensionData();
+
+                    const freqModalEl = document.getElementById('freqModal');
+                    if (freqModalEl) {
+                        if (freqModalEl.parentElement !== document.body) {
+                            document.body.appendChild(freqModalEl);
+                        }
+                        freqModalInstance = new bootstrap.Modal(freqModalEl, { backdrop: false });
+
+                        // Keep ARIA state correct since backdrop is disabled
+                        $('#freqModal').on('shown.bs.modal', function () {
+                            this.removeAttribute('aria-hidden');
+                        });
+                        $('#freqModal').on('hidden.bs.modal', function () {
+                            this.setAttribute('aria-hidden', 'true');
+                        });
+                    }
+
+                    let freqLoaded = false;
+
+                    $('#high_auth_freq-tab').on('shown.bs.tab', function () {
+                        if (!freqLoaded) {
+                            loadFreqData(false);
+                            freqLoaded = true;
+                        }
+                    });
+
+                    $('#refreshFreqBtn').on('click', function () {
+                        loadFreqData(true);
+                    });
+
+                    $(document).on('click', '.view-freq-card', function () {
+                        const dept = $(this).data('dept') || '';
+                        openFreqModal(dept);
+                    });
 
                     let exportType = '';
                     let dateRangeSearch = null;
@@ -2061,12 +1894,12 @@
                                 action: 'get_highauth_initial_data'
                             },
                             dataType: 'json',
-                            success: function(response) {
+                            success: function (response) {
                                 if (response.success) {
                                     // Count pending cases
                                     const pendingCount = (response.data.disciplineData || []).filter(
                                         item =>
-                                        item.status === 'Pending'
+                                            item.status === 'Pending'
                                     ).length;
                                     $('#pendingCount').text(pendingCount);
 
@@ -2148,7 +1981,7 @@
                                     alert('Error fetching data: ' + response.error);
                                 }
                             },
-                            error: function() {
+                            error: function () {
                                 alert('Server communication error');
                             }
                         });
@@ -2176,7 +2009,7 @@
                     initializeDateRangeFilter();
 
                     // Apply filter when button is clicked
-                    $('#filterApplyBtn').on('click', function() {
+                    $('#filterApplyBtn').on('click', function () {
                         const fromDate = $('#filterFromDate').val();
                         const toDate = $('#filterToDate').val();
 
@@ -2205,7 +2038,7 @@
                         applyDisciplineFilter(currentDisciplineFilter.from, currentDisciplineFilter.to);
                     });
 
-                    $('#filterResetBtn').on('click', function() {
+                    $('#filterResetBtn').on('click', function () {
                         initializeDateRangeFilter();
                         const todayStr = new Date().toISOString().split('T')[0];
                         currentDisciplineFilter = {
@@ -2228,7 +2061,7 @@
                             $.fn.dataTable.ext.search.pop();
                         }
 
-                        window.disciplineDateFilter = function(settings, data) {
+                        window.disciplineDateFilter = function (settings, data) {
                             if (settings.nTable.id !== 'dishighauth') return true;
 
                             const entryDateStr = data[9];
@@ -2263,7 +2096,7 @@
 
                     // Your existing initialization code (loadSuspensionData etc) ...
                     // === Open Action Modal (Auto-fetch occurrence from table) ===
-                    $(document).on('click', '.open-action-modal', function() {
+                    $(document).on('click', '.open-action-modal', function () {
                         const button = $(this);
                         const id = button.data('id');
                         const regNo = button.data('reg-no');
@@ -2285,7 +2118,7 @@
 
 
                     // === Save Action Taken ===
-                    $('#actionForm').on('submit', function(e) {
+                    $('#actionForm').on('submit', function (e) {
                         e.preventDefault();
 
                         const id = $('#recordIdInput').val();
@@ -2309,7 +2142,7 @@
                                 action_taken: actionTaken
                             }),
                             dataType: 'json',
-                            success: function(response) {
+                            success: function (response) {
                                 if (response.success) {
                                     // Hide modal
                                     const modalEl = document.getElementById('actionModal');
@@ -2337,7 +2170,7 @@
                                     });
                                 }
                             },
-                            error: function() {
+                            error: function () {
                                 Swal.fire({
                                     icon: 'error',
                                     title: 'Server Error',
@@ -2361,7 +2194,7 @@
                     toggleBtn.removeClass("btn-danger").addClass("btn-success");
                     breadcrumb.text("Dashboard");
 
-                    toggleBtn.on("click", function() {
+                    toggleBtn.on("click", function () {
                         if (dashboardSection.is(":visible")) {
                             dashboardSection.hide();
                             recordsSection.show();
@@ -2380,14 +2213,14 @@
                     // Export buttons
                     // Top-level buttons now open the date-range modal and set `window.exportTarget` inline.
                     // Provide a global helper that the modal's Download-as buttons call.
-                    window.downloadRangeAs = function(format) {
+                    window.downloadRangeAs = function (format) {
                         // `exportType` is declared in this scope above; set it then trigger the existing handler
                         exportType = format;
                         $('#downloadBtn').trigger('click');
                     };
 
                     // Date range modal shown: pre-fill with current filter or today (HOD-like behavior)
-                    $('#dateRangeModal').on('shown.bs.modal', function() {
+                    $('#dateRangeModal').on('shown.bs.modal', function () {
                         $('#dateWarning').hide();
                         const todayStr = new Date().toISOString().split('T')[0];
                         if (window.currentDisciplineFilter && window.currentDisciplineFilter.from) {
@@ -2405,7 +2238,7 @@
                     });
 
                     // Helper to open the date-range modal for exports (uses Bootstrap 5 API)
-                    window.openExportModal = function(target, label) {
+                    window.openExportModal = function (target, label) {
                         window.exportTarget = target;
                         $('#exportTargetLabel').text(label || '');
                         const modalEl = document.getElementById('dateRangeModal');
@@ -2413,7 +2246,7 @@
                         modal.show();
                     };
 
-                    $('#downloadBtn').off('click').on('click', function() {
+                    $('#downloadBtn').off('click').on('click', function () {
                         const fromStr = $('#fromDate').val();
                         const toStr = $('#toDate').val();
 
@@ -2442,15 +2275,15 @@
                         }
 
                         // Determine target table and compute date check based on correct columns:
-                        // - For `academic` (discipline) prefer Entry Date (col 9) else Close Date (col 10)
+                        // - For `academic` (discipline) prefer Entry Date (col 9) else Close Date (col 11)
                         // - For `suspension` use Enquiry Date (col 5)
                         const target = window.exportTarget || 'discipline';
 
-                        dateRangeSearch = function(settings, data) {
+                        dateRangeSearch = function (settings, data) {
                             try {
                                 if (target === 'discipline') {
                                     const entryDateStr = data[9];
-                                    const closeDateStr = data[10];
+                                    const closeDateStr = data[11];
                                     const dateToCheck = (entryDateStr && entryDateStr !== '-') ?
                                         entryDateStr : closeDateStr;
                                     if (!dateToCheck || dateToCheck.trim() === '' || dateToCheck ===
@@ -2480,8 +2313,8 @@
                         const tableRef = (target === 'suspension') ? window.highauthsuspensionTable : window
                             .academicTable;
                         if (tableRef) {
-                            tableRef.one('draw.dt', function() {
-                                setTimeout(function() {
+                            tableRef.one('draw.dt', function () {
+                                setTimeout(function () {
                                     const filteredCount = tableRef.rows({
                                         search: 'applied'
                                     }).count();
@@ -2522,7 +2355,7 @@
                         document.getElementById('altText').style.display = 'block';
                     }
 
-                    $('#proofModal').on('show.bs.modal', function(event) {
+                    $('#proofModal').on('show.bs.modal', function (event) {
                         const button = $(event.relatedTarget);
                         const fileUrl = button.attr('data-file-url') || '';
                         const ext = fileUrl ? fileUrl.split('.').pop().toLowerCase() : '';
@@ -2554,12 +2387,12 @@
                         }
                     });
 
-                    $('#proofModal').on('hidden.bs.modal', function() {
+                    $('#proofModal').on('hidden.bs.modal', function () {
                         $('#proofImage').attr('src', '');
                         $('#altText').hide();
                     });
                 });
-                document.addEventListener('DOMContentLoaded', function() {
+                document.addEventListener('DOMContentLoaded', function () {
                     const fromDate = document.getElementById('fromDate');
                     const toDate = document.getElementById('toDate');
 
@@ -2571,11 +2404,11 @@
                     toDate.setAttribute('max', today);
 
                     // Optional: make sure "toDate" can't be before "fromDate"
-                    fromDate.addEventListener('change', function() {
+                    fromDate.addEventListener('change', function () {
                         toDate.setAttribute('min', this.value);
                     });
 
-                    toDate.addEventListener('change', function() {
+                    toDate.addEventListener('change', function () {
                         const warning = document.getElementById('dateWarning');
                         if (toDate.value < fromDate.value) {
                             warning.style.display = 'block';
@@ -2589,11 +2422,11 @@
 
 
                 //high authority search discipline records
-                $(document).ready(function() {
+                $(document).ready(function () {
                     create_report_datatable('#highauth_searchdetails_Table');
 
                     // Prevent Enter key from triggering submit or filter
-                    $('#highauth_search_sregInput').on('keydown', function(e) {
+                    $('#highauth_search_sregInput').on('keydown', function (e) {
                         if (e.key === 'Enter') {
                             e.preventDefault();
                             return false;
@@ -2601,7 +2434,7 @@
                     });
 
                     // Filter button
-                    $('#highauth_search_filterBtn').click(function() {
+                    $('#highauth_search_filterBtn').click(function () {
                         let sreg_no = $('#highauth_search_sregInput').val().trim();
                         if (!sreg_no) {
                             // Keep table empty until a reg no is provided
@@ -2614,7 +2447,7 @@
                     });
 
                     // Reset button
-                    $('#highauth_search_resetBtn').click(function() {
+                    $('#highauth_search_resetBtn').click(function () {
                         $('#highauth_search_sregInput').val('');
                         // Clear the table and keep it empty after reset
                         DisplayTable([]);
@@ -2686,10 +2519,10 @@
                         data: {
                             action: 'highauth_read_all_records'
                         },
-                        success: function(response) {
+                        success: function (response) {
                             DisplayTable(response.data);
                         },
-                        error: function(xhr) {
+                        error: function (xhr) {
                             console.log('Error loading all records:', xhr.responseText);
                         }
                     });
@@ -2706,10 +2539,10 @@
                             operation: 'filter',
                             sreg_no: sreg_no
                         },
-                        success: function(response) {
+                        success: function (response) {
                             DisplayTable(response.data);
                         },
-                        error: function(xhr) {
+                        error: function (xhr) {
                             console.log('Error filtering records:', xhr.responseText);
                         }
                     });
@@ -2766,6 +2599,7 @@
              
                     <td><div class="px-1 text-nowrap">${escapeHtml(item.s_name) || '-'}</div></td>
                     <td><div class="px-1 text-nowrap">${formatDateToDDMMYYYY(item.entry_date)}</div></td>
+                    <td><div class="px-1 text-nowrap">${formatTimeToHHMM(item.entry_time)}</div></td>
                     <td><div class="px-1 text-nowrap">${reasonCell}</div></td>
                     <td><div class="px-1 text-nowrap">${escapeHtml(item.occurrence) || ''}</div></td>
                     <td><div class="px-1 text-nowrap">${formatDateToDDMMYYYY(item.close_date)}</div></td>

@@ -158,6 +158,23 @@
 
         }
 
+        /* Unlock tables (moved from IQAC) */
+        #dcUnlockRemarkTable,
+        #dcUnlockCloseTable {
+            table-layout: auto;
+            vertical-align: middle;
+        }
+
+        #dcUnlockRemarkTable th,
+        #dcUnlockRemarkTable td,
+        #dcUnlockCloseTable th,
+        #dcUnlockCloseTable td {
+            white-space: nowrap !important;
+            word-break: normal !important;
+            overflow-wrap: normal !important;
+            vertical-align: middle;
+        }
+
 
         td {
             text-align: left;
@@ -166,8 +183,8 @@
             /* For vertical alignment */
         }
 
-        /* Increase Issue column width and allow wrapping for long content */
-        #Currentday_dprec_table td:nth-child(7) {
+        /* Increase Reason column width and allow wrapping for long content */
+        #Currentday_dprec_table td:nth-child(8) {
             min-width: 180px;
             max-width: 280px;
             width: 150px;
@@ -268,9 +285,21 @@
             margin-bottom: 10px;
         }
 
-  /* Reason column in report details: fixed width and wrap */
-        #report_detailsTable td:nth-child(7),
-        #report_detailsTable th:nth-child(7) {
+        /* Reason column in report details: fixed width and wrap */
+        /*change -line 273,274*/
+        #report_detailsTable td:nth-child(8),
+        #report_detailsTable th:nth-child(8) {
+            min-width: 180px;
+            max-width: 250px;
+            width: 150px;
+            white-space: normal;
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+
+        /* change - line 283-291*/
+        #report_detailsTable td:nth-child(10),
+        #report_detailsTable th:nth-child(10) {
             min-width: 180px;
             max-width: 250px;
             width: 150px;
@@ -629,10 +658,12 @@
                                                     <th>Dept</th>
                                                     <th>Year</th>
                                                     <th>Entry Date</th>
+                                                    <th>Entry Time</th>
                                                     <th>Reason</th>
                                                     <th>Occurrence </th>
                                                     <th>Status</th>
                                                     <th>Closing Date</th>
+                                                    <th>Action Taken</th>
                                                     <th>Entered By </th>
                                                 </tr>
                                             </thead>
@@ -724,6 +755,16 @@
                             </a>
                         </li>
 
+                        <!-- 6-tab: Unlock Windows (moved from IQAC) -->
+                        <li class="nav-item" role="presentation">
+                            <a class="nav-link" data-bs-toggle="tab" id="dc-unlock-tab" href="#dc-unlock" role="tab"
+                                aria-selected="false">
+                                <span class="hidden-xs-down" style="font-size: 0.9em;"><i
+                                        class="fas fa-unlock-alt tab-icon"></i>
+                                    Unlock</span>
+                            </a>
+                        </li>
+
 
                     </ul>
                     <div class="tab-content" style="border:0; box-shadow:none; background-color:inherit;">
@@ -746,7 +787,8 @@
                                     </div>
                                     <div class="card-body">
                                         <div class="table-responsive">
-                                            <table id="validatedTable" class="table table-hover table-bordered table-striped w-100 text-center">
+                                            <table id="validatedTable"
+                                                class="table table-hover table-bordered table-striped w-100 text-center">
                                                 <thead class="gradient-header">
                                                     <tr>
                                                         <th>S.No</th>
@@ -771,29 +813,155 @@
                             </div>
                         </div>
                         <!-- Date-range modal for Validated PDF export -->
-                        <div class="modal fade" id="validatedExportModal" tabindex="-1" aria-labelledby="validatedExportModalLabel" aria-hidden="true">
+                        <div class="modal fade" id="validatedExportModal" tabindex="-1"
+                            aria-labelledby="validatedExportModalLabel" aria-hidden="true">
                             <div class="modal-dialog modal-sm modal-dialog-centered">
                                 <div class="modal-content">
                                     <div class="modal-header bg-secondary text-white">
-                                        <h5 class="modal-title" id="validatedExportModalLabel">Select Report Date Range</h5>
-                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        <h5 class="modal-title" id="validatedExportModalLabel">Select Report Date Range
+                                        </h5>
+                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                                            aria-label="Close"></button>
                                     </div>
                                     <div class="modal-body">
                                         <form id="validatedExportForm" onsubmit="return false;">
                                             <div class="mb-2">
                                                 <label for="validated_from_date" class="form-label">From Date</label>
-                                                <input type="date" id="validated_from_date" class="form-control" max="<?php echo date('Y-m-d'); ?>">
+                                                <input type="date" id="validated_from_date" class="form-control"
+                                                    max="<?php echo date('Y-m-d'); ?>">
                                             </div>
                                             <div class="mb-2">
                                                 <label for="validated_to_date" class="form-label">To Date</label>
-                                                <input type="date" id="validated_to_date" class="form-control" max="<?php echo date('Y-m-d'); ?>">
+                                                <input type="date" id="validated_to_date" class="form-control"
+                                                    max="<?php echo date('Y-m-d'); ?>">
                                             </div>
-                                            <div class="small text-muted">Leave blank to export all validated records.</div>
+                                            <div class="small text-muted">Leave blank to export all validated records.
+                                            </div>
                                         </form>
                                     </div>
                                     <div class="modal-footer">
-                                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
-                                        <button type="button" id="validated_export_confirm_btn" class="btn btn-danger btn-sm">Download PDF</button>
+                                        <button type="button" class="btn btn-secondary btn-sm"
+                                            data-bs-dismiss="modal">Cancel</button>
+                                        <button type="button" id="validated_export_confirm_btn"
+                                            class="btn btn-danger btn-sm">Download PDF</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- -----------------------------
+    || Unlock Windows (moved from IQAC) ||
+    ----------------------------- -->
+                        <div class="tab-pane fade" id="dc-unlock" role="tabpanel" aria-labelledby="dc-unlock-tab">
+                            <div class="container-fluid mb-4">
+                                <div class="card shadow-sm">
+
+                                    <div class="card-body">
+
+                                        <!-- Inner tabs for separate mentor/department unlock lists -->
+                                        <ul class="nav nav-pills mb-3" id="dcUnlockSubTabs" role="tablist">
+                                            <li class="nav-item" role="presentation">
+                                                <button class="nav-link active" id="dc-unlock-remark-tab"
+                                                    data-bs-toggle="tab" data-bs-target="#dc-unlock-remark-pane"
+                                                    type="button" role="tab" aria-controls="dc-unlock-remark-pane"
+                                                    aria-selected="true">
+                                                    Remark Unlock
+                                                </button>
+                                            </li>
+                                            <li class="nav-item" role="presentation">
+                                                <button class="nav-link" id="dc-unlock-close-tab" data-bs-toggle="tab"
+                                                    data-bs-target="#dc-unlock-close-pane" type="button" role="tab"
+                                                    aria-controls="dc-unlock-close-pane" aria-selected="false">
+                                                    Close Unlock
+                                                </button>
+                                            </li>
+                                            <li class="nav-item" role="presentation">
+                                                <button class="nav-link" id="dc-unlock-report-tab" data-bs-toggle="tab"
+                                                    data-bs-target="#dc-unlock-report-pane" type="button" role="tab"
+                                                    aria-controls="dc-unlock-report-pane" aria-selected="false">
+                                                    Unlock Download Report
+                                                </button>
+                                            </li>
+                                        </ul>
+                                        <div class="tab-content mt-2" id="dcUnlockSubTabsContent">
+                                            <!-- Mentor Remark Unlock Table -->
+                                            <div class="tab-pane fade show active" id="dc-unlock-remark-pane"
+                                                role="tabpanel" aria-labelledby="dc-unlock-remark-tab">
+                                                <div class="table-responsive">
+                                                    <table class="table table-hover table-bordered w-100 text-center"
+                                                        id="dcUnlockRemarkTable">
+                                                        <thead class="gradient-header text-white bg-dark">
+                                                            <tr>
+                                                                <th>S.No</th>
+                                                                <th>Register No</th>
+                                                                <th>Student Name</th>
+                                                                <th>Year</th>
+                                                                <th>Dept</th>
+                                                                <th>Mentor</th>
+                                                                <th>Occurrence</th>
+                                                                <th>Entry Date</th>
+                                                                <th>Entry Time</th>
+                                                                <th>Action</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody id="dcUnlockRemarkBody"></tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+
+                                            <!-- Department Close Unlock Table -->
+                                            <div class="tab-pane fade" id="dc-unlock-close-pane" role="tabpanel"
+                                                aria-labelledby="dc-unlock-close-tab">
+                                                <div class="table-responsive">
+                                                    <table class="table table-hover table-bordered w-100 text-center"
+                                                        id="dcUnlockCloseTable">
+                                                        <thead class="gradient-header text-white bg-dark">
+                                                            <tr>
+                                                                <th>S.No</th>
+                                                                <th>Register No</th>
+                                                                <th>Student Name</th>
+                                                                <th>Year</th>
+                                                                <th>Dept</th>
+                                                                <th>Mentor</th>
+                                                                <th>Occurrence</th>
+                                                                <th>Entry Date</th>
+                                                                <th>Entry Time</th>
+                                                                <th>Action</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody id="dcUnlockCloseBody"></tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+
+                                            <!-- Download Report Table -->
+                                            <div class="tab-pane fade" id="dc-unlock-report-pane" role="tabpanel"
+                                                aria-labelledby="dc-unlock-report-tab">
+                                                <div class="mb-3 text-end">
+                                                    <button class="btn btn-outline-primary"
+                                                        onclick="window.unlockDownloadType='mentor'; $('#unlockDownloadModal').modal('show');">
+                                                        <i class="fas fa-download me-2"></i> Download Report
+                                                    </button>
+                                                </div>
+                                                <div class="table-responsive">
+                                                    <table class="table table-hover table-bordered w-100 text-center"
+                                                        id="dcUnlockReportTable">
+                                                        <thead class="gradient-header text-white bg-dark">
+                                                            <tr>
+                                                                <th>S.No</th>
+                                                                <th>Mentor</th>
+                                                                <th>Department</th>
+                                                                <th>Requested At</th>
+                                                                <th>Feedback</th>
+                                                                <th>Unlock At</th>
+                                                                <th>View</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody id="dcUnlockReportBody"></tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -1021,6 +1189,7 @@
                                                             <th>S.No</th>
                                                             <th>Student Name</th>
                                                             <th>Entry Date</th>
+                                                            <th>Entry Time</th>
                                                             <th>Issue</th>
                                                             <th>Status</th>
                                                             <th>Close Date</th>
@@ -1093,6 +1262,7 @@
                                                         <option value="">-- Select Status --</option>
                                                         <option value="Pending">Pending</option>
                                                         <option value="Closed">Closed</option>
+                                                        <option value="locked">Locked</option>
                                                     </select>
                                                 </div>
                                                 <div class="col-md-3">
@@ -1164,75 +1334,73 @@
 
 
 
-                            <div class="card mb-4 mt-2 pt-3">
+                            <div class="card mb-4 mt-2 pt-3" id="reportChartsCard" style="display:none;">
                                 <div class="card-body">
-                                    <div class="row">
+                                    <!-- Charts Section -->
+                                    <div class="row mb-4">
                                         <div class="col-12 col-md-6 col-lg-6 mb-4">
                                             <div class="card shadow-sm p-0">
                                                 <div class="card-body chart-container">
                                                     <canvas id="deptCountChart"></canvas>
-                                                    
-
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="col-12 col-md-6 col-lg-6 mb-4">
                                             <div class="card shadow-sm p-0">
-
                                                 <div class="card-body chart-container">
                                                     <canvas id="deptPercentageChart"></canvas>
-                                                    
-
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="card mt-4">
-                                        <div class="card-header  bg-secondary text-white">
-                                            <i class="bi bi-table "></i> Report Details
+                                    <!--change - added line 1202-1203-->
+                                    <!-- End Charts Section -->
+                                </div>
+                            </div>
+                            <!--change - line 1206-1207-->
+                            <!-- Table Card - Displayed by Default -->
+                            <div class="card mb-4 mt-2 pt-3" id="table_card" style="display: block;">
+                                <div class="card-header  bg-secondary text-white">
+                                    <i class="bi bi-table "></i> Report Details
 
-                                            <div class="float-end">
-                                                <button class="btn btn-danger btn-sm me-2" id="export_pdf">
-                                                    <i class="bi bi-file-earmark-pdf"></i> Download PDF
-                                                </button>
-                                                <button class="btn btn-success btn-sm" id="export_excel">
-                                                    <i class="bi bi-file-earmark-excel"></i> Download Excel
-                                                </button>
-                                            </div>
-                                        </div>
+                                    <div class="float-end" id="export_buttons_container" style="display: none;">
+                                        <button class="btn btn-danger btn-sm me-2" id="export_pdf">
+                                            <i class="bi bi-file-earmark-pdf"></i> Download PDF
+                                        </button>
+                                        <button class="btn btn-success btn-sm" id="export_excel">
+                                            <i class="bi bi-file-earmark-excel"></i> Download Excel
+                                        </button>
+                                    </div>
+                                </div>
 
-
-
-                                        <div class="card-body">
-                                            <div class="table-responsive">
-                                                <table id="report_detailsTable"
-                                                    class="table table-hover  table-bordered  w-100"
-                                                    style="white-space: nowrap;">
-                                                    <thead class="gradient-header">
-                                                        <tr>
-                                                            <th>S.No</th>
-                                                            <th>Register No</th>
-                                                            <th>Name</th>
-                                                            <th>Department</th>
-                                                            <th>Year</th>
-                                                            <th>Entry Date</th>
-                                                            <th>Reason</th>
-                                                            <th>Occurrence</th>
-                                                            <th>Action Taken</th>
-                                                            <th>Mentor</th>
-                                                            <th>Status</th>
-                                                            <th>Close Date</th>
-                                                            <th>Entered By</th>
-                                                            
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody id="report_detailsTable_body">
-
-
-                                                    </tbody>
-                                                </table>
-                                            </div>
-                                        </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table id="report_detailsTable" class="table table-hover  table-bordered  w-100"
+                                            style="white-space: nowrap;">
+                                            <thead class="gradient-header">
+                                                <tr>
+                                                    <th>S.No</th>
+                                                    <th>Register No</th>
+                                                    <th>Name</th>
+                                                    <th>Department</th>
+                                                    <th>Year</th>
+                                                    <th>Entry Date</th>
+                                                    <th>Entry Time</th>
+                                                    <th>Reason</th>
+                                                    <th>Occurrence</th>
+                                                    <th>Action Taken</th>
+                                                    <th>Mentor</th>
+                                                    <th>Status</th>
+                                                    <th>Close Date</th>
+                                                    <th>Entered By</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="report_detailsTable_body">
+                                            </tbody>
+                                        </table>
+                                        <!-- change commented lines 1247-1248-->
+                                        <!-- </div>
+                                        </div> -->
                                     </div>
                                 </div>
                             </div>
@@ -1286,7 +1454,8 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header bg-primary text-white">
-                    <h5 class="modal-title" id="addStaffModalLabel"><i class="fas fa-user-tie"></i> Assign Staff to Discipline</h5>
+                    <h5 class="modal-title" id="addStaffModalLabel"><i class="fas fa-user-tie"></i> Assign Staff to
+                        Discipline</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
@@ -1294,8 +1463,10 @@
                         <div class="mb-3">
                             <label for="add_staff_fac_id" class="form-label">Faculty ID</label>
                             <div class="input-group">
-                                <input type="text" class="form-control" id="add_staff_fac_id" placeholder="Enter Faculty ID" list="staffList">
-                                <button class="btn btn-outline-secondary" type="button" id="add_staff_fetch_btn" title="Fetch details"><i class="fas fa-check"></i></button>
+                                <input type="text" class="form-control" id="add_staff_fac_id"
+                                    placeholder="Enter Faculty ID" list="staffList">
+                                <button class="btn btn-outline-secondary" type="button" id="add_staff_fetch_btn"
+                                    title="Fetch details"><i class="fas fa-check"></i></button>
                             </div>
                         </div>
                         <datalist id="staffList"></datalist>
@@ -1307,17 +1478,20 @@
 
                         <div class="mb-3">
                             <label for="add_staff_dept" class="form-label">Department</label>
-                            <input type="text" class="form-control" id="add_staff_dept" placeholder="Department" disabled>
+                            <input type="text" class="form-control" id="add_staff_dept" placeholder="Department"
+                                disabled>
                         </div>
 
                         <div class="mb-3">
                             <label for="add_staff_phone" class="form-label">Phone Number</label>
-                            <input type="text" class="form-control" id="add_staff_phone" name="phone" placeholder="Enter phone number">
+                            <input type="text" class="form-control" id="add_staff_phone" name="phone"
+                                placeholder="Enter phone number">
                         </div>
 
                         <div class="mb-3">
                             <label for="add_staff_email" class="form-label">Email ID</label>
-                            <input type="email" class="form-control" id="add_staff_email" name="email" placeholder="Enter email">
+                            <input type="email" class="form-control" id="add_staff_email" name="email"
+                                placeholder="Enter email">
                         </div>
 
                         <div class="mb-3">
@@ -1344,7 +1518,8 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header bg-primary text-white">
-                    <h5 class="modal-title" id="editStaffModalLabel"><i class="fas fa-pen"></i> Edit Staff Assignment</h5>
+                    <h5 class="modal-title" id="editStaffModalLabel"><i class="fas fa-pen"></i> Edit Staff Assignment
+                    </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
@@ -1368,12 +1543,14 @@
 
                         <div class="mb-3">
                             <label for="edit_staff_phone" class="form-label">Phone Number</label>
-                            <input type="text" class="form-control" id="edit_staff_phone" name="phone" placeholder="Enter phone number">
+                            <input type="text" class="form-control" id="edit_staff_phone" name="phone"
+                                placeholder="Enter phone number">
                         </div>
 
                         <div class="mb-3">
                             <label for="edit_staff_email" class="form-label">Email ID</label>
-                            <input type="email" class="form-control" id="edit_staff_email" name="email" placeholder="Enter email">
+                            <input type="email" class="form-control" id="edit_staff_email" name="email"
+                                placeholder="Enter email">
                         </div>
 
                         <div class="mb-3">
@@ -1678,6 +1855,9 @@
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label">Upload File</label>
+                                <div id="ha_existing_file_wrap" style="margin-bottom:6px; display:none;">
+                                    <a id="haViewFileBtn" class="btn btn-sm btn-outline-primary" href="#" data-bs-toggle="modal" data-bs-target="#haFileModal">View File</a>
+                                </div>
                                 <input type="file" class="form-control" id="inputGroupFile04" name="file_upload"
                                     aria-describedby="inputGroupFileAddon04" aria-label="Upload">
                             </div>
@@ -1712,8 +1892,10 @@
                         <dd class="col-7" id="si_dept"></dd>
                         <dt class="col-5">Mentor</dt>
                         <dd class="col-7" id="si_mentor"></dd>
-                        <dt class="col-5">Advisor</dt>
-                        <dd class="col-7" id="si_advisor"></dd>
+                        <dt class="col-5">Occurrence</dt>
+                        <dd class="col-7" id="si_occurrence"></dd>
+                        <dt class="col-5">Issue</dt>
+                        <dd class="col-7" id="si_issue"></dd>
                     </dl>
                 </div>
                 <div class="modal-footer">
@@ -1737,6 +1919,107 @@
                 <div class="modal-footer">
                     <a id="haFileDownload" href="#" class="btn btn-sm btn-success" download>Download</a>
                     <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DC Unlock  Reject  Modal -->
+
+<div class="modal fade" id="dc_reject_unlock_modal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Rejection Feedback</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <input type="hidden" id="dc_reject_record_id">
+                
+                <div class="mb-3">
+                    <label for="dc_reject_feedback" class="form-label">Feedback</label>
+                    <textarea class="form-control" id="dc_reject_feedback" rows="4"
+                        placeholder="Enter rejection feedback..."></textarea>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary"
+                    data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-danger"
+                    id="dc_reject_submit_btn">Submit</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+    <!-- Unlock Download Modal with Filters -->
+    <div class="modal fade" id="unlockDownloadModal" tabindex="-1" aria-labelledby="unlockDownloadModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="unlockDownloadModalLabel">Generate Unlock Report</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="unlockDownloadForm">
+                        <!-- Date Range -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="unlockFromDate" class="form-label">From Date</label>
+                                <input type="date" class="form-control" id="unlockFromDate" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="unlockToDate" class="form-label">To Date</label>
+                                <input type="date" class="form-control" id="unlockToDate" required>
+                            </div>
+                        </div>
+
+                        <!-- Department Filter -->
+                        <div class="mb-3">
+                            <label for="unlockDepartmentFilter" class="form-label">Department</label>
+                            <select class="form-select" id="unlockDepartmentFilter">
+                                <option value="">All Departments</option>
+                                <option value="AIDS">AIDS</option>
+                                <option value="AIML">AIML</option>
+                                <option value="CSE">CSE</option>
+                                <option value="IT">IT</option>
+                                <option value="ECE">ECE</option>
+                                <option value="EEE">EEE</option>
+                                <option value="MECH">MECH</option>
+                                <option value="CIVIL">CIVIL</option>
+                            </select>
+                        </div>
+
+                        <!-- Mentor Filter -->
+                        <div class="mb-3">
+                            <label for="unlockMentorFilter" class="form-label">Mentor</label>
+                            <select class="form-select" id="unlockMentorFilter">
+                                <option value="">All Mentors</option>
+                            </select>
+                        </div>
+
+                        <div class="alert alert-warning" id="unlockDateWarning" style="display:none;">
+                            To Date must be after From Date.
+                        </div>
+
+                        <!-- Download Buttons -->
+                        <div class="d-flex justify-content-between gap-2 mt-3">
+                            <button type="button" class="btn btn-outline-success" onclick="downloadUnlockReportAs('excel')">
+                                <i class="fas fa-file-excel me-1"></i> Download as Excel
+                            </button>
+                            <button type="button" class="btn btn-outline-danger" onclick="downloadUnlockReportAs('pdf')">
+                                <i class="fas fa-file-pdf me-1"></i> Download as PDF
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
                 </div>
             </div>
         </div>
@@ -1900,6 +2183,7 @@
 </script>
 
 
+
 <!-- ------------------------------
     || Discipline Dashboard - Script ||
     ------------------------------ -->
@@ -1922,7 +2206,7 @@
             // returns Y-M-D date as D/Y/M (suitable for UI)           
             const todayString = getTodayFormatted();
             const today_date_table_title = change_date(todayString);
-            $('#entries-date').html("(<u>" + today_date_table_title + "</u>)");
+            //$('#entries-date').html("(<u>" + today_date_table_title + "</u>)");
 
             // initial value showing on calender 
             $('#entered_date_input').val(todayString);
@@ -1932,10 +2216,10 @@
 
             // gives current date in format Y-m-d , ISO format split on Time 'T' returns first element 
             // date is passed  for dbin correct formant(Y-m-d) to load intial data for the respective day
-            let cdate = new Date().toISOString().split('T')[0];
-            let end_date = null;
+            let cdate = ''; // new Date().toISOString().split('T')[0]; // logic for displaying current day record at start
+            let end_date = '';
             //console.log(cdate);
-            load_data(cdate, cdate); // intially loads current day entries
+            load_data(cdate, end_date); // intially loads current day entries
 
 
 
@@ -1950,10 +2234,8 @@
                 // changing format of date from - Y-m-d to - d/m/year
                 let formatted_date = change_date(entered_date); // for title of table
                 let formatted_end_date = change_date(end_date_get);
-                //updating date on table title
-                // updating the title of table -  selected date on calender
-                $('#entries-date').html("(<u>" + formatted_date + "</u>)");
-                $('#entries-end-date').html(" To (<u>" + formatted_end_date + "</u>)");
+
+
 
                 load_data(entered_date, end_date);
             });
@@ -2018,11 +2300,11 @@
 
 
         function pendingtoast(cards_data) {
-
-            let pending_data = cards_data[0];
-            //console.log(pending_data.pending_count, "📌‼️");
-            //alter
-            const pc = pending_data.pending_count || 0;
+            if (!cards_data) {
+                return;
+            }
+            const pending_data = Array.isArray(cards_data) ? cards_data[0] : cards_data;
+            const pc = Number(pending_data && pending_data.pending_count ? pending_data.pending_count : 0);
             if (pc > 0 && window.Swal) {
                 Swal.fire({
                     toast: true,
@@ -2038,7 +2320,13 @@
         }
 
         function load_data(given_date, end_date) {
-            DateStringForTitle = `${formatDateToDDMMYYYY(given_date)} - ${formatDateToDDMMYYYY(end_date) || ''}`;
+
+
+            if (!given_date && !end_date) {
+                DateStringForTitle = "All Records";
+            } else {
+                DateStringForTitle = `${formatDateToDDMMYYYY(given_date)} - ${formatDateToDDMMYYYY(end_date) || ''}`;
+            }
             //create_datatable('#Currentday_dprec_table');
 
             // loading data for daily discipline record table on dashboard
@@ -2058,7 +2346,26 @@
                 success: function(response) {
                     console.log(response.message);
                     let data = response.data;
-                    DisplayTable(data);
+
+                    //Logic for dissplaying the correct title of table respect to scenario
+                    if (!given_date && !end_date) {
+                        $('#entries-date').html("(<u>All Time Records</u>)");
+                        $('#entries-end-date').empty();
+                    } else {
+                        // If only one date is picked or both
+                        $('#entries-date').html("(<u>" + change_date(given_date) + "</u>)");
+                        if (end_date && end_date !== given_date) {
+                            $('#entries-end-date').html(" To (<u>" + change_date(end_date) + "</u>)");
+                        } else {
+                            $('#entries-end-date').empty();
+                        }
+                    }
+
+
+
+
+
+                    DisplayDashboardTable(data);
 
                 },
                 error: function(xhr, error, status, response) {
@@ -2107,7 +2414,7 @@
             $.ajax({
                 url: "DC_discipline_api.php",
                 type: "POST",
-                DataType: "json",
+                dataType: "json",
                 data: {
                     action: "year-chart-read",
                     date: given_date,
@@ -2169,8 +2476,19 @@
                 },
                 success: function(response) {
                     console.log(response.message);
-                    //console.log(response.data);
+
+
+
                     let cards_data = response.data;
+
+
+
+
+
+                    console.log(cards_data.total_count);
+                    console.log(cards_data.today_count);
+                    console.log(cards_data.pending_count);
+                    console.log(cards_data.closed_count);
 
                     load_cards(cards_data);
                     pendingtoast(cards_data);
@@ -2213,7 +2531,16 @@
             return `${day}-${month}-${year}`;
         }
 
-        function DisplayTable(data) {
+        function formatTimeToHHMM(timeValue) {
+            if (timeValue === null || timeValue === undefined) return '----';
+            const s = String(timeValue).trim();
+            if (!s) return '----';
+            const m = s.match(/^(\d{2}):(\d{2})/);
+            if (m) return `${m[1]}:${m[2]}`;
+            return s;
+        }
+
+        function DisplayDashboardTable(data) {
 
 
             let tableid = "#Currentday_dprec_table";
@@ -2261,10 +2588,12 @@
           <td style="text-align: center;">${stu.dept} </td>
             <td style="text-align: center;">${stu.year} </td>
             <td>${formatDateToDDMMYYYY(stu.entry_date)} </td>
+            <td>${formatTimeToHHMM(stu.entry_time)} </td>
             <td>${Reason_cell} </td>
             <td style="text-align: center;">${stu.occurrence} </td>
             <td>${stu.status} </td>
-           <td>${stu.close_date ? formatDateToDDMMYYYY(stu.close_date) : 'not closed'} </td >
+           <td>${stu.status && stu.status.toLowerCase() === 'closed' && stu.close_date ? formatDateToDDMMYYYY(stu.close_date) : '-'} </td >
+           <td>${stu.status && stu.status.toLowerCase() === 'closed' && stu.action_taken ? stu.action_taken : '-'} </td>
            <td>${stu.entered_by ? stu.entered_by : 'not implemented yet'} </td> 
             </tr>`;
                 $(tablebodyid).append(content);
@@ -2277,9 +2606,13 @@
         //load cards-data to cards through DOM 
         function load_cards(cards_data) {
 
-            $('#total_entries').html(cards_data.map(item => item.total_count));
-            $('#pending_entries').html(cards_data.map(item => item.pending_count));
-            $('#closed_entries').html(cards_data.map(item => item.closed_count));
+            // $('#total_entries').html(cards_data.map(item => item.total_count));
+            // $('#pending_entries').html(cards_data.map(item => item.pending_count));
+            // $('#closed_entries').html(cards_data.map(item => item.closed_count));
+
+            $('#total_entries').html(cards_data.total_count);
+            $('#pending_entries').html(cards_data.pending_count);
+            $('#closed_entries').html(cards_data.closed_count);
         }
         // dept-wise graph data assign to variable and calls create func() of graph 
         function load_deptwise_graph(data) {
@@ -2356,11 +2689,20 @@
 
         // if no records
         function show_no_records_deptwise() {
-            issuechartinstance.destroy(); // destroys already showing chart
+
+            if (deptchartinstance) {
+                deptchartinstance.destroy();
+                deptchartinstance = null;
+            }
+
             $('#deptwise-chart').hide();
-            $('#dept-chart-no-record-div').html("<h3>no records found! </h3>").show(); // updates canvas
+            $('#dept-chart-no-record-div')
+                .html("<h3>No records found!</h3>")
+                .show();
+
             console.log("entered no record func");
         }
+
 
         // year-wise graph data assign to variable and calls create func() of graph 
         function load_yearwise_graph(data) {
@@ -2436,11 +2778,20 @@
         }
         // if no records
         function show_no_records_yearwise() {
-            yearchartinstance.destroy(); // destroys already showing chart
+
+            if (yearchartinstance) {
+                yearchartinstance.destroy();
+                yearchartinstance = null; // cleanup
+            }
+
             $('#yearwise-chart').hide();
-            $('#year-chart-no-record-div').html("<h3> no records found! </h3>").show(); // updates canvas
+            $('#year-chart-no-record-div')
+                .html("<h3>No records found!</h3>")
+                .show();
+
             console.log("entered no record func");
         }
+
 
 
         //Issue-Wise Count chart
@@ -2515,11 +2866,19 @@
 
         // if no records
         function show_no_records_issuewise() {
-            issuechartinstance.destroy(); // destroys already showing chart
-            $('#issuewise-chart').hide();
-            $('#issue-chart-no-record-div').html("<h3> no records found! </h3>").show(); // updates canvas
 
+            $('#issuewise-chart').hide();
+
+            if (issuechartinstance instanceof Chart) {
+                issuechartinstance.destroy();
+                issuechartinstance = null;
+            }
+
+            $('#issue-chart-no-record-div')
+                .html("<h3>No records found!</h3>")
+                .show();
         }
+
 
     }()); // IIFE ends here
 
@@ -2544,8 +2903,6 @@
         // }
     }
 </script>
-
-
 
 
 <!-- -----------------------------
@@ -2590,21 +2947,21 @@
             issues.forEach(function(issue, index) {
                 var isUnauthorized = (issue.issue_name.toLowerCase() === "unauthorized roaming");
 
-var editDisabled = isUnauthorized ? "disabled" : "";
-var deleteDisabled = isUnauthorized ? "disabled" : "";
+                var editDisabled = isUnauthorized ? "disabled" : "";
+                var deleteDisabled = isUnauthorized ? "disabled" : "";
 
-var row = '<tr data-issue-id="' + issue.i_id + '">' +
-    '<td class="text-center">' + (index + 1) + '</td>' +
-    '<td class="text-center">' + issue.issue_name + '</td>' +
-    '<td class="text-center">' +
-        '<button class="btn btn-sm btn-warning edit-issue me-2 text-center" ' + editDisabled + '>' +
-            '<i class="bi-pencil"></i>' +
-        '</button>' +
-        '<button class="btn btn-sm btn-danger delete-issue" ' + deleteDisabled + '>' +
-            '<i class="bi bi-trash"></i>' +
-        '</button>' +
-    '</td>' +
-    '</tr>';
+                var row = '<tr data-issue-id="' + issue.i_id + '">' +
+                    '<td class="text-center">' + (index + 1) + '</td>' +
+                    '<td class="text-center">' + issue.issue_name + '</td>' +
+                    '<td class="text-center">' +
+                    '<button class="btn btn-sm btn-warning edit-issue me-2 text-center" ' + editDisabled + '>' +
+                    '<i class="bi-pencil"></i>' +
+                    '</button>' +
+                    '<button class="btn btn-sm btn-danger delete-issue" ' + deleteDisabled + '>' +
+                    '<i class="bi bi-trash"></i>' +
+                    '</button>' +
+                    '</td>' +
+                    '</tr>';
 
                 tbody.append(row);
             });
@@ -3617,6 +3974,7 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
             $('#ha_submit_status').text('');
             const fIn = document.getElementById('inputGroupFile04');
             if (fIn) fIn.value = '';
+            $('#ha_existing_file_wrap').hide();
             $('#addDetailsModalLabel').text('Add Student Details');
             $('#ha_register').prop('disabled', false);
         });
@@ -3630,6 +3988,7 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
             $('#ha_submit_status').text('');
             const fIn = document.getElementById('inputGroupFile04');
             if (fIn) fIn.value = '';
+            $('#ha_existing_file_wrap').hide();
             $('#addDetailsModalLabel').text('Add Student Details');
             $('#ha_register').prop('disabled', false);
         });
@@ -3642,7 +4001,8 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
             $('#si_batch').text($b.data('batch') || '');
             $('#si_dept').text($b.data('dept') || '');
             $('#si_mentor').text($b.data('mentor') || '');
-            $('#si_advisor').text($b.data('advisor') || '');
+            $('#si_occurrence').text($b.data('occurrence') || '');
+            $('#si_issue').text($b.data('issue') || '');
             $('#studentInfoModal').modal('show');
         });
 
@@ -3675,6 +4035,17 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
                     $('#ha_advisor').val(d.advisor || '');
                     $('#ha_action_taken').val(d.action_taken || '');
                     $('#ha_row_id').val(d.s_id || '');
+
+
+                    // Show existing file button when editing if a file exists
+                    if (d.file_upload) {
+                        $('#ha_existing_file_wrap').show();
+                        $('#haViewFileBtn').attr('data-file-url', d.file_upload).attr('data-file', d.file_upload);
+                    } else {
+                        $('#ha_existing_file_wrap').hide();
+                        $('#haViewFileBtn').removeAttr('data-file-url').removeAttr('data-file');
+                    }
+
                     $('#addDetailsModal').modal('show');
                 } else showToast(resp && resp.message ? resp.message :
                     'Failed to fetch record');
@@ -3771,90 +4142,130 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
             }
         });
 
-        // Save (Add / Update)
         $saveBtn.on('click', function() {
+
             const formEl = document.getElementById('haForm');
             if (!formEl) return;
 
+            // ---------- Helper ----------
+            function showError(msg) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Validation Error',
+                    text: msg
+                });
+            }
+
+            // ---------- Basic fields ----------
             const sreg = $('#ha_register').val().trim();
             const name = $('#ha_name').val().trim();
             const dept = $('#ha_dept').val().trim();
-            if (!sreg || !name || !dept) return alert(
-                'Register number, Name, and Department are required');
 
+            if (!sreg || !name || !dept) {
+                showError('Register number, Name, and Department are required.');
+                return;
+            }
+
+            // ---------- Dates ----------
             const entry = $('#ha_entry_date').val().trim();
             const enquiry = $('#ha_enquiry_date').val().trim();
             const suspStart = $('#ha_susp_start').val().trim();
             const suspEnd = $('#ha_susp_end').val().trim();
-            $('#ha_date_error').addClass('d-none').text('');
 
-            function showDateErr(msg) {
-                $('#ha_date_error').removeClass('d-none').text(msg);
-            }
-            // Determine if this is an update (edit) or a new record so we can
-            // require certain fields only for new records.
             const isUpdate = $('#ha_row_id').val().trim() !== '';
-            // Validate/convert entry & enquiry dates (require for new records)
-            let entryY = '';
-            let enquiryY = '';
-            if (!isUpdate) {
-                if (!entry) return showDateErr('*Entry Date is required');
-                if (!enquiry) return showDateErr('*Enquiry Date is required');
-                if (!suspStart) return showDateErr('*Suspension Start Date is required');
-            }
 
-            if (entry) {
-                const isDmyEntry = /^\d{2}-\d{2}-\d{4}$/.test(entry);
-                const isYmdEntry = /^\d{4}-\d{2}-\d{2}$/.test(entry);
-                if (!(isDmyEntry || isYmdEntry)) return showDateErr(
-                    'Entry date must be dd-mm-yyyy or yyyy-mm-dd');
-                entryY = isDmyEntry ? dmyToYmd(entry) : entry;
-            }
-
-            // Validate/convert enquiry date if provided (required for new records)
-            if (enquiry) {
-                const isDmyEnq = /^\d{2}-\d{2}-\d{4}$/.test(enquiry);
-                const isYmdEnq = /^\d{4}-\d{2}-\d{2}$/.test(enquiry);
-                if (!(isDmyEnq || isYmdEnq)) return showDateErr(
-                    'Enquiry date must be dd-mm-yyyy or yyyy-mm-dd');
-                enquiryY = isDmyEnq ? dmyToYmd(enquiry) : enquiry;
-            }
-            // Allow start date alone. If end date provided without start -> error.
-            let sY = null,
+            let entryY = '',
+                enquiryY = '',
+                sY = null,
                 eY = null;
-            if (!suspStart && suspEnd) {
-                return showDateErr('Suspension Start Date is required if End Date is provided');
+
+            // Required dates for NEW record
+            if (!isUpdate) {
+                if (!entry) return showError('Entry Date is required');
+                if (!enquiry) return showError('Enquiry Date is required');
+                if (!suspStart) return showError('Suspension Start Date is required');
             }
 
-            // Validate start date if provided
+            // Entry date format
+            if (entry) {
+                const dmy = /^\d{2}-\d{2}-\d{4}$/.test(entry);
+                const ymd = /^\d{4}-\d{2}-\d{2}$/.test(entry);
+                if (!dmy && !ymd) return showError('Entry date must be dd-mm-yyyy or yyyy-mm-dd');
+                entryY = dmy ? dmyToYmd(entry) : entry;
+            }
+
+            // Enquiry date format
+            if (enquiry) {
+                const dmy = /^\d{2}-\d{2}-\d{4}$/.test(enquiry);
+                const ymd = /^\d{4}-\d{2}-\d{2}$/.test(enquiry);
+                if (!dmy && !ymd) return showError('Enquiry date must be dd-mm-yyyy or yyyy-mm-dd');
+                enquiryY = dmy ? dmyToYmd(enquiry) : enquiry;
+            }
+
+            // Suspension logic
+            if (!suspStart && suspEnd)
+                return showError('Suspension Start Date is required if End Date is provided');
+
             if (suspStart) {
-                const isDmy = /^\d{2}-\d{2}-\d{4}$/.test(suspStart);
-                const isYmd = /^\d{4}-\d{2}-\d{2}$/.test(suspStart);
-                if (!(isDmy || isYmd)) return showDateErr(
-                    'Suspension start date must be dd-mm-yyyy or yyyy-mm-dd');
-                sY = isDmy ? dmyToYmd(suspStart) : suspStart;
+                const dmy = /^\d{2}-\d{2}-\d{4}$/.test(suspStart);
+                const ymd = /^\d{4}-\d{2}-\d{2}$/.test(suspStart);
+                if (!dmy && !ymd)
+                    return showError('Suspension start date must be dd-mm-yyyy or yyyy-mm-dd');
+                sY = dmy ? dmyToYmd(suspStart) : suspStart;
             }
 
-            // Validate end date if provided
             if (suspEnd) {
-                const isDmyE = /^\d{2}-\d{2}-\d{4}$/.test(suspEnd);
-                const isYmdE = /^\d{4}-\d{2}-\d{2}$/.test(suspEnd);
-                if (!(isDmyE || isYmdE)) return showDateErr(
-                    'Suspension end date must be dd-mm-yyyy or yyyy-mm-dd');
-                eY = isDmyE ? dmyToYmd(suspEnd) : suspEnd;
+                const dmy = /^\d{2}-\d{2}-\d{4}$/.test(suspEnd);
+                const ymd = /^\d{4}-\d{2}-\d{2}$/.test(suspEnd);
+                if (!dmy && !ymd)
+                    return showError('Suspension end date must be dd-mm-yyyy or yyyy-mm-dd');
+                eY = dmy ? dmyToYmd(suspEnd) : suspEnd;
             }
 
-            // If both present, ensure chronology is correct
-            if (sY && eY) {
-                if (new Date(eY) < new Date(sY))
-                    return showDateErr('Suspension end date cannot be earlier than start date');
+            if (sY && eY && new Date(eY) < new Date(sY))
+                return showError('Suspension end date cannot be earlier than start date');
+
+            // ---------- File Validation ----------
+            const fileInput = document.getElementById('inputGroupFile04');
+
+            // File required only for NEW record
+            if (!isUpdate && (!fileInput || fileInput.files.length === 0)) {
+                showError('Please upload an image or PDF file.');
+                fileInput.classList.add('is-invalid');
+                return;
             }
 
+            if (fileInput && fileInput.files.length > 0) {
 
+                const file = fileInput.files[0];
+                const allowedTypes = [
+                    'image/jpeg',
+                    'image/png',
+                    'image/jpg',
+                    'application/pdf'
+                ];
+
+                if (!allowedTypes.includes(file.type)) {
+                    showError('Only images (JPG, PNG) and PDF files are allowed.');
+                    fileInput.classList.add('is-invalid');
+                    return;
+                }
+
+                if (file.size > 2 * 1024 * 1024) {
+                    showError('File size must be less than 2 MB.');
+                    fileInput.classList.add('is-invalid');
+                    return;
+                }
+
+                fileInput.classList.remove('is-invalid');
+            }
+
+            // ---------- FormData ----------
             const fd = new FormData();
 
             fd.append('action', isUpdate ? 'ha_update' : 'ha_submit');
             if (isUpdate) fd.append('s_id', $('#ha_row_id').val().trim());
+
             fd.append('sreg_no', sreg.toUpperCase());
             fd.append('s_name', name);
             fd.append('batch', $('#ha_batch').val().trim());
@@ -3862,8 +4273,8 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
             fd.append('sid', $('#ha_sid').val().trim());
             fd.append('section', $('#ha_section').val().trim());
             fd.append('status', $('#ha_status').val().trim());
-            fd.append('entry_date', entryY || '');
-            fd.append('enquiry_date', enquiry || '');
+            fd.append('entry_date', entryY);
+            fd.append('enquiry_date', enquiryY);
             if (sY) fd.append('suspension_sdate', sY);
             if (eY) fd.append('suspension_edate', eY);
             fd.append('mentor', $('#ha_mentor').val().trim());
@@ -3871,10 +4282,10 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
             fd.append('advisor', $('#ha_advisor').val().trim());
             fd.append('action_taken', $('#ha_action_taken').val().trim());
 
-            const fileInput = document.getElementById('inputGroupFile04');
-            if (fileInput && fileInput.files && fileInput.files[0])
+            if (fileInput && fileInput.files.length > 0)
                 fd.append('file_upload', fileInput.files[0]);
 
+            // ---------- Submit ----------
             fetch(api, {
                     method: 'POST',
                     body: fd
@@ -3882,19 +4293,18 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
                 .then(r => r.json())
                 .then(res => {
                     if (res && res.success) {
-                        showToast(res.message || (isUpdate ? 'Updated' : 'Saved'));
+                        showToast(res.message || (isUpdate ? 'Updated successfully' : 'Saved successfully'));
                         $('#addDetailsModal').modal('hide');
                         formEl.reset();
-                        $('#ha_row_id, #ha_sid, #ha_section').val('');
-                        $('#ha_date_error').addClass('d-none').text('');
-                        $('#ha_submit_status').text('');
                         if (fileInput) fileInput.value = '';
-                        load(); // Reload table immediately
-                    } else alert('Save failed: ' + (res && res.message ? res.message : ''));
+                        load();
+                    } else {
+                        Swal.fire('Error', res.message || 'Save failed', 'error');
+                    }
                 })
-                .catch(() => alert('Request failed'))
-                .finally(() => window.dispatchEvent(new CustomEvent('highalert:changed')));
+                .catch(() => Swal.fire('Error', 'Request failed', 'error'));
         });
+
 
         // Initial load
         load();
@@ -3906,8 +4316,8 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
     ----------------------------- -->
 <style>
     /* Increase issue column width */
-    #detailsTable th:nth-child(4),
-    #detailsTable td:nth-child(4) {
+    #detailsTable th:nth-child(5),
+    #detailsTable td:nth-child(5) {
         min-width: 220px;
         width: 220px;
     }
@@ -3929,7 +4339,7 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
             let sreg_no = $('#sregInput').val().trim();
             if (!sreg_no) {
                 // Keep table empty until a reg no is provided
-                DisplayTable([]);
+                DisplaySearchTable([]);
                 // Optional: brief message
                 alert('Please enter a Registration Number to filter.');
                 return;
@@ -3941,7 +4351,7 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
         $('#resetBtn').click(function() {
             $('#sregInput').val('');
             // Clear the table and keep it empty after reset
-            DisplayTable([]);
+            DisplaySearchTable([]);
         });
     });
 
@@ -3972,7 +4382,7 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
                 action: 'read_all_records'
             },
             success: function(response) {
-                DisplayTable(response.data);
+                DisplaySearchTable(response.data);
             },
             error: function(xhr) {
                 console.log('Error loading all records:', xhr.responseText);
@@ -3992,7 +4402,7 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
                 sreg_no: sreg_no
             },
             success: function(response) {
-                DisplayTable(response.data);
+                DisplaySearchTable(response.data);
             },
             error: function(xhr) {
                 console.log('Error filtering records:', xhr.responseText);
@@ -4001,7 +4411,7 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
     }
 
     // Display the table data
-    function DisplayTable(data) {
+    function DisplaySearchTable(data) {
         let tableid = "#detailsTable";
         let bodyid = "#student_table_body";
         destroy_report_datatable(tableid);
@@ -4028,10 +4438,11 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
         <tr>
           <td>${sno++}</td>
           <td>${item.s_name || '-'}</td>
-          <td>${item.entry_date}</td>
+                    <td>${item.entry_date ? formatDateToDDMMYYYY(item.entry_date) : '-'}</td>
+                    <td>${formatTimeToHHMM(item.entry_time)}</td>
           <td>${issueCell}</td>
           <td>${item.status}</td>
-          <td>${item.close_date}</td>
+          <td>${item.status && item.status.toLowerCase() === 'closed' && item.close_date ? formatDateToDDMMYYYY(item.close_date) : '-'}</td>
           <td>${item.action_taken}</td>
           <td>${item.mentor}</td>
           <td>${item.occurrence}</td>
@@ -4109,7 +4520,7 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
                             if (sreg_no) {
                                 load_filtered_records(sreg_no);
                             } else {
-                                DisplayTable([]);
+                                DisplaySearchTable([]);
                             }
                         } else {
                             Swal.fire(
@@ -4139,8 +4550,44 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
 <script>
     //jquery
     (function() {
+        // Provide shared helpers for this module scope; fallback to global if already defined
+        if (typeof window.formatTimeToHHMM !== 'function') {
+            window.formatTimeToHHMM = function(timeValue) {
+                if (timeValue === null || timeValue === undefined) return '----';
+                const s = String(timeValue).trim();
+                if (!s) return '----';
+                const m = s.match(/^(\d{2}):(\d{2})/);
+                if (m) return `${m[1]}:${m[2]}`;
+                return s;
+            };
+        }
+
+        // Helper function to convert image to Base64
+        if (typeof window.getBase64Image !== 'function') {
+            window.getBase64Image = function(imageSrc) {
+                return new Promise((resolve, reject) => {
+                    const img = new Image();
+                    img.crossOrigin = 'Anonymous';
+                    img.onload = function() {
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+                        canvas.width = img.width;
+                        canvas.height = img.height;
+                        ctx.drawImage(img, 0, 0);
+                        const dataURL = canvas.toDataURL('image/jpeg');
+                        resolve(dataURL);
+                    };
+                    img.onerror = function() {
+                        reject(new Error('Failed to load image: ' + imageSrc));
+                    };
+                    img.src = imageSrc;
+                });
+            };
+        }
+
         $(document).ready(function() {
-            create_report_datatable('#report_detailsTable');
+            //change - commented line 4194
+            // create_report_datatable('#report_detailsTable');
             load_all_dropdowns();
             // load_current_day_report();
 
@@ -4149,10 +4596,41 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
             $('#to_date').val('');
 
             filter_date();
+            //change - line 4204-4208
+            // Hide charts card by default - only show when filter is applied
+            $('#reportChartsCard').hide();
+            // Hide export buttons by default - only show when filter is applied
+            $('#export_buttons_container').hide();
 
+            // Load all data by default
+            load_all_report_data();
             // Load filtered report using default date range (today) so table and charts render
-            load_report_data();
+            load_report_data(false);
         });
+
+        function hasAnyReportFilter() {
+            const dept = $('#department_dropdown').val();
+            const year = $('#year_dropdown').val();
+            const issue = $('#issue_name_dropdown').val();
+            const occurrence = $('#occurrence_dropdown').val();
+            const status = $('#status_dropdown').val();
+            const mentor = $('#mentor_dropdown').val();
+            const academicYear = $('#academicYear_dropdown').val();
+            const semester = $('#semester_dropdown').val();
+            const fromDate = $('#from_date').val();
+            const toDate = $('#to_date').val();
+            return !!(dept || year || issue || occurrence || status || mentor || academicYear || semester || fromDate || toDate);
+        }
+
+        function setReportChartsVisible(visible) {
+            const $card = $('#reportChartsCard');
+            if (!$card.length) return;
+            if (visible) {
+                $card.show();
+            } else {
+                $card.hide();
+            }
+        }
 
         //on click filter button - only apply filter when at least one filter is chosen
         $('#report_filter').click(function() {
@@ -4165,26 +4643,37 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
             const mentor = $('#mentor_dropdown').val();
             const academicYear = $('#academicYear_dropdown').val();
             const semester = $('#semester_dropdown').val();
-            const fromDate = $('#from_date').val();
-            const toDate = $('#to_date').val();
+            let fromDate = $('#from_date').val();
+            let toDate = $('#to_date').val();
 
-            // if all filters are empty, don't run the filter and notify the user
-            if (!dept && !year && !issue && !occurrence && !status && !mentor && !academicYear && !
-                semester && !
-                fromDate && !toDate) {
-                alert('Please select at least one filter option before applying the filter.');
+            // Normalize date inputs so a single date works as a range
+            if (fromDate && !toDate) {
+                toDate = fromDate;
+                $('#to_date').val(toDate);
+            }
+            if (toDate && !fromDate) {
+                fromDate = toDate;
+                $('#from_date').val(fromDate);
+            }
+
+            if (fromDate && toDate && fromDate > toDate) {
+                alert('From Date cannot be later than To Date.');
                 return;
             }
 
+            const hasFilter = hasAnyReportFilter();
+            if (!hasFilter) {
+                alert('Please select at least one filter to apply.');
+                return;
+            }
             // at least one filter selected — proceed
-            load_report_data();
+            load_report_data(hasFilter);
         });
 
         //on click filter clear button
         $('#report_filter_clear').click(function() {
             // Reset all dropdowns to default (initial stage)
-            $('#department_dropdown').val('').trigger(
-                'change'); // also disables mentor and resets its placeholder
+            $('#department_dropdown').val('').trigger('change'); // also disables mentor and resets its placeholder
             $('#year_dropdown').val('');
             $('#issue_name_dropdown').val('');
             $('#occurrence_dropdown').val('');
@@ -4199,10 +4688,14 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
 
             // Repopulate dropdown options to initial state
             load_all_dropdowns();
+            //change -line 4257-4261
+            // Hide the charts card
+            $('#reportChartsCard').hide();
 
-            // Return data view to initial state (current day report + charts)
-            // load_current_day_report();
-            load_report_data();
+            // Load all data (return to default state without charts)
+            load_all_report_data();
+            // Return data view to initial state without charts
+            load_report_data(false);
         });
 
         //on click export as pdf button
@@ -4338,15 +4831,21 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
                 }
             });
         }
-
+        //change - line 4398-4420 
         //datatable
-        function create_report_datatable(tableid) {
+        function create_report_datatable(tableid, options = {}) {
 
-            $(tableid).DataTable({
+            const defaults = {
                 searching: true,
                 paging: true,
-                ordering: true
-            });
+                ordering: true,
+                language: {
+                    emptyTable: 'No details available in table'
+                }
+            };
+
+            const config = Object.assign({}, defaults, options);
+            $(tableid).DataTable(config);
         }
         //destroy datatable
         function destroy_report_datatable(tableid) {
@@ -4434,9 +4933,43 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
         //         }
         //     });
         // }
+        //change - line 4500-4532
+        // 🔹 Load All Report Data (Default - No Filters)
+        function load_all_report_data() {
+            let data = {
+                action: 'filter_read',
+                department: '',
+                year: '',
+                issue: '',
+                occurrence: '',
+                status: '',
+                mentor: '',
+                academicYear: '',
+                semester: '',
+                from_date: '',
+                to_date: ''
+            };
+
+            $.ajax({
+                url: "DC_discipline_api.php",
+                type: "POST",
+                dataType: "json",
+                data: data,
+                success: function(response) {
+                    let data = response.data || [];
+                    // ✅ Apply sorting before displaying
+                    let sortedData = sortDisciplineData(data);
+                    DisplayReportTableWithoutCharts(sortedData);
+                },
+                error: function(xhr, error, status, response) {
+                    console.log('❌ Error in loading all report data');
+                    console.log(xhr.responseText);
+                }
+            });
+        }
 
         // 🔹 Load Filtered Report Data
-        function load_report_data() {
+        function load_report_data(showCharts) {
             let data = {
                 action: 'filter_read',
                 department: $('#department_dropdown').val() || '',
@@ -4460,22 +4993,149 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
                     let data = response.data || [];
                     // ✅ Apply sorting before displaying
                     let sortedData = sortDisciplineData(data);
-                    DisplayReportTable(sortedData);
+                    DisplayReportTable(sortedData, !!showCharts);
+                    if (!!showCharts && sortedData.length > 0) {
+                        setReportChartsVisible(true);
+                        renderDeptCharts(sortedData);
+                    } else {
+                        setReportChartsVisible(false);
+                    }
                 },
                 error: function(xhr, error, status, response) {
                     console.log('❌ Error in filtered report load');
                     console.log(xhr.responseText);
+                    setReportChartsVisible(false);
                 }
             });
         }
 
-        // 🔹 Display Report Table
-        function DisplayReportTable(data) {
+        // //  Empty Report Table
+        // function EmptyReportTable() {
+        //     let tableid = "#report_detailsTable";
+        //     let tablebodyid = "#report_detailsTable_body";
+
+        //     destroy_report_datatable(tableid);
+        //     $(tablebodyid).empty(); // Clear existing table rows
+        //     // Don't hide the card here - let DisplayReportTable handle visibility
+        // }
+
+        // Display Report Table
+        function DisplayReportTable(data, showCharts = false) {
+            //change - line 4581-4591
+            function formatTimeToHHMM(timeStr) {
+                if (!timeStr) return '-';
+
+                // If format is HH:MM:SS → convert to HH:MM
+                if (timeStr.includes(':')) {
+                    const parts = timeStr.split(':');
+                    return `${parts[0]}:${parts[1]}`;
+                }
+
+                return timeStr; // fallback
+            }
             let tableid = "#report_detailsTable";
             let tablebodyid = "#report_detailsTable_body";
 
             destroy_report_datatable(tableid);
             $(tablebodyid).empty(); // Clear existing table rows
+            //change - line 4598-4608
+            // Show/hide charts and buttons based on whether filters are applied
+            if (showCharts) {
+                $('#reportChartsCard').show();
+                $('#export_buttons_container').show();
+            } else {
+                $('#reportChartsCard').hide();
+                $('#export_buttons_container').hide();
+            }
+
+            // If no data, keep table empty and let DataTables show its empty message
+            if (!data || data.length === 0) {
+                create_report_datatable(tableid);
+                if (showCharts) {
+                    renderDeptCharts([]); // Render empty charts with "No records found" text
+                }
+                return;
+            }
+
+            let sno = 1;
+
+            for (let i = 0; i < data.length; i++) {
+                let user = data[i];
+                let rowClass = '';
+
+                // if (user.occurrence > 3 && user.occurrence <= 6) {
+                //     rowClass = 'table-warning'; // yellow
+                // } else 
+                if (user.occurrence > 6) {
+                    rowClass = 'table-danger'; // red
+                }
+
+                let Reason_cell = `${user.issue_name}`;
+                //check Time Based user.t_id
+
+                let isTimeBased = (user.remarks != null && user.t_id != null);
+                if (isTimeBased) {
+                    // console.log("Time Based  ✅");
+                    Reason_cell += `<br><strong>Time:</strong> ${user.timing_name} <br><strong>Place:</strong> ${user.remarks}`;
+                }
+                // change - line 4632-4650
+                let content = `
+            <tr class="${rowClass}"> 
+                <td>${sno++}</td>
+                <td >${user.sreg_no}</td>
+                <td >${user.s_name}</td>
+                <td style="text-align: center;">${user.dept}</td>
+                <td style="text-align: center;">${user.year}</td>
+                <td style="text-align: center;">${formatDateToDDMMYYYY(user.entry_date)}</td>
+                <td style="text-align: center;">${formatTimeToHHMM(user.entry_time)}</td>
+                <td>${Reason_cell}</td>
+                <td style="text-align: center;">${user.occurrence} </td>
+                
+                <td style="text-align: center;"> ${user.action_taken || '-'}</td>
+                <td >${user.mentor_name || '-'}</td>
+                <td>${user.status}</td>
+                <td style="text-align: center;">${user.status && user.status.toLowerCase() === 'closed' && user.close_date ? formatDateToDDMMYYYY(user.close_date) : '-'}</td>
+                <td >${user.entered_by || '-'}</td>
+                
+            </tr>
+        `;
+                $(tablebodyid).append(content);
+            }
+            create_report_datatable(tableid);
+            if (showCharts) {
+                renderDeptCharts(data); // Render charts dynamically
+            }
+        }
+        //change - line 4658-4734
+        // Display Report Table Without Charts (Default View)
+        function DisplayReportTableWithoutCharts(data) {
+            function formatTimeToHHMM(timeStr) {
+                if (!timeStr) return '-';
+
+                // If format is HH:MM:SS → convert to HH:MM
+                if (timeStr.includes(':')) {
+                    const parts = timeStr.split(':');
+                    return `${parts[0]}:${parts[1]}`;
+                }
+
+                return timeStr; // fallback
+            }
+            let tableid = "#report_detailsTable";
+            let tablebodyid = "#report_detailsTable_body";
+
+            destroy_report_datatable(tableid);
+            $(tablebodyid).empty(); // Clear existing table rows
+
+            // Keep charts hidden - this is the default view
+            $('#reportChartsCard').hide();
+            // Hide download buttons in default view
+            $('#export_buttons_container').hide();
+
+            // If no data, keep table empty and let DataTables show its empty message
+            if (!data || data.length === 0) {
+                create_report_datatable(tableid);
+                return;
+            }
 
             let sno = 1;
 
@@ -4502,26 +5162,27 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
                 let content = `
             <tr class="${rowClass}"> 
                 <td>${sno++}</td>
-                <td style="text-align: center;">${user.sreg_no}</td>
-                <td style="text-align: center;">${user.s_name}</td>
+                <td >${user.sreg_no}</td>
+                <td >${user.s_name}</td>
                 <td style="text-align: center;">${user.dept}</td>
                 <td style="text-align: center;">${user.year}</td>
-                <td>${formatDateToDDMMYYYY(user.entry_date)}</td>
+                <td style="text-align: center;">${formatDateToDDMMYYYY(user.entry_date)}</td>
+                <td style="text-align: center;">${formatTimeToHHMM(user.entry_time)}</td>
                 <td>${Reason_cell}</td>
-                < <td style="text-align: center;">${user.occurrence} </td>
+                <td style="text-align: center;">${user.occurrence} </td>
                 
-                <td> ${user.action_taken || '-'}</td>
-                <td style="text-align: center;">${user.mentor || '-'}</td>
+                <td style="text-align: center;"> ${user.action_taken || '-'}</td>
+                <td >${user.mentor_name || '-'}</td>
                 <td>${user.status}</td>
-                <td>${formatDateToDDMMYYYY(user.close_date)|| '-'}</td>
-                <td style="text-align: center;">${user.entered_by || '-'}</td>
+                <td style="text-align: center;">${user.status && user.status.toLowerCase() === 'closed' && user.close_date ? formatDateToDDMMYYYY(user.close_date) : '-'}</td>
+                <td >${user.entered_by || '-'}</td>
                 
             </tr>
         `;
                 $(tablebodyid).append(content);
             }
             create_report_datatable(tableid);
-            renderDeptCharts(data); // Render charts dynamically
+            // Don't render charts in default view
         }
 
 
@@ -4610,30 +5271,58 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
         }
 
         async function renderDeptCharts(data) {
+            // Destroy old charts if they exist
+            if (deptCountChart) {
+                try {
+                    deptCountChart.destroy();
+                } catch (e) {}
+                deptCountChart = null;
+            }
+            if (deptPercentageChart) {
+                try {
+                    deptPercentageChart.destroy();
+                } catch (e) {}
+                deptPercentageChart = null;
+            }
+
+            // Check if data is empty or invalid - show "No records found" but keep charts visible
+            if (!data || !Array.isArray(data) || data.length === 0) {
+                const drawNoData = (canvasId, msg) => {
+                    const canvas = document.getElementById(canvasId);
+                    if (!canvas) return;
+                    const ctx = canvas.getContext('2d');
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    canvas.width = canvas.clientWidth;
+                    canvas.height = canvas.clientHeight;
+                    ctx.font = '16px Arial';
+                    ctx.fillStyle = '#999';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(msg, canvas.width / 2, canvas.height / 2);
+                };
+                drawNoData('deptCountChart', 'No records found');
+                drawNoData('deptPercentageChart', 'No records found');
+                return;
+            }
+
             const chartData = await getDepartmentChartData(data);
 
-            // Destroy old charts if they exist
-            if (deptCountChart) { try { deptCountChart.destroy(); } catch(e){} deptCountChart = null; }
-            if (deptPercentageChart) { try { deptPercentageChart.destroy(); } catch(e){} deptPercentageChart = null; }
-
-            // If there's no data, show a friendly 'No records found' message on each canvas
+            // If there's no data after processing, show "No records found" message
             const noData = !chartData || !Array.isArray(chartData.labels) || chartData.totalCount === 0 || chartData.labels.length === 0;
-            const drawNoData = (canvasId, msg) => {
-                const canvas = document.getElementById(canvasId);
-                if (!canvas) return;
-                const ctx = canvas.getContext('2d');
-                // Clear canvas
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                // Resize to match container if needed
-                canvas.width = canvas.clientWidth;
-                canvas.height = canvas.clientHeight;
-                ctx.font = '14px Arial';
-                ctx.fillStyle = '#666';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText(msg, canvas.width / 2, canvas.height / 2);
-            };
             if (noData) {
+                const drawNoData = (canvasId, msg) => {
+                    const canvas = document.getElementById(canvasId);
+                    if (!canvas) return;
+                    const ctx = canvas.getContext('2d');
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    canvas.width = canvas.clientWidth;
+                    canvas.height = canvas.clientHeight;
+                    ctx.font = '16px Arial';
+                    ctx.fillStyle = '#999';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(msg, canvas.width / 2, canvas.height / 2);
+                };
                 drawNoData('deptCountChart', 'No records found');
                 drawNoData('deptPercentageChart', 'No records found');
                 return;
@@ -4842,6 +5531,16 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
                 },
                 plugins: [ChartDataLabels]
             });
+
+            // Force canvas size update after chart creation
+            setTimeout(() => {
+                if (deptCountChart) {
+                    deptCountChart.resize();
+                }
+                if (deptPercentageChart) {
+                    deptPercentageChart.resize();
+                }
+            }, 100);
         }
         async function exportReport(type) {
             try {
@@ -4849,6 +5548,13 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
                 let allData = tableId.rows({
                     search: 'applied'
                 }).data().toArray(); // get all filtered rows
+                //change - line 5090-5094
+                // Check if there's any data to export
+                if (!allData || allData.length === 0) {
+                    alert('No data available to export. Please apply filters to generate a report.');
+                    return;
+                }
+
                 // Format date as dd-mm-yyyy
                 const today = new Date();
                 const day = String(today.getDate()).padStart(2, '0');
@@ -4909,37 +5615,37 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
                     } = window.jspdf;
                     const doc = new jsPDF('P', 'mm', 'a4');
                     const pageWidth = doc.internal.pageSize.getWidth();
-                    const marginX = 7; //page margin size
-                    let y = 11;
+                    const pageHeight = doc.internal.pageSize.getHeight();
+                    const marginX = 15; // page margin size
+                    let y = 10;
+
+                    // === LOAD LOGO ===
+                    let logoData = null;
+                    try {
+                        logoData = await getBase64Image('image/mkce_logo2.jpg');
+                    } catch (err) {
+                        console.warn("Logo not loaded:", err);
+                    }
 
                     // === HEADER LOGOS ===
-                    //leftlogo
-                    const logoLeft = new Image();
-                    logoLeft.src = 'image/mkce_logo2.jpg';
-                    await new Promise(res => logoLeft.onload = res);
-                    doc.addImage(logoLeft, 'JPEG', marginX, y - 4, 28,
-                        25); // Reduced from 35x20 to 25x15//24 16
-                    /* //right logo
-                    const logoRight = new Image();
-                    logoRight.src = 'image/kr.jpg';
-                    await new Promise(res => logoRight.onload = res);
-                    const rightX = pageWidth - marginX - 20; // Adjusted for smaller logo
-                    doc.addImage(logoRight, 'JPEG', rightX, y, 22,
-                        20); // Reduced from 25x20 to 18x15 //16 12 */
+                    if (logoData) {
+                        doc.addImage(logoData, 'JPEG', marginX, y, 25, 18);
+                    }
 
                     // === TITLE SECTION ===
                     y += 5;
-                    doc.setFontSize(11);
+                    doc.setFontSize(12);
                     doc.setFont("helvetica", 'bold');
-                    doc.setTextColor(40, 116, 166); // Professional blue color
+                    doc.setTextColor(0);
                     doc.text("M.Kumarasamy College Of Engineering, Karur-639 113", pageWidth / 2, y, {
                         align: 'center'
                     });
 
                     doc.setTextColor(0, 0, 0); // Reset to black for remaining text
-                    y += 5;
+                    y += 6;
                     doc.setFontSize(9);
                     doc.setFont("helvetica", 'normal');
+                    doc.setTextColor(0);
                     doc.text("(An Autonomous Institution Affiliated to Anna University, Chennai)",
                         pageWidth / 2,
                         y, {
@@ -4947,8 +5653,10 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
                         });
 
                     y += 6;
-                    doc.setFont(undefined, 'bold');
-                    doc.text("Overall Discipline Committee Report", pageWidth / 2, y, {
+                    doc.setFont("helvetica", 'bold');
+                    doc.setFontSize(10);
+                    doc.setTextColor(0);
+                    doc.text("CONSOLIDATED DISCIPLINE REPORT", pageWidth / 2, y, {
                         align: 'center'
                     });
 
@@ -4959,14 +5667,44 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
                      }); */
 
                     // show the selected date range below the title (in dd/mm/yyyy)
+                    // y += 6;
+                    // doc.setFont("helvetica", 'bold');
+                    // doc.setFontSize(9);
+                    // doc.text(dateRangeText, pageWidth / 2, y, {
+                    //     align: 'center'
+                    // });
+
+                    // === FILTER SUMMARY ROW (DEPT LEFT, DATE RIGHT) ===
                     y += 6;
-                    doc.setFont(undefined, 'bold');
+                    doc.setFont("helvetica", 'bold');
                     doc.setFontSize(9);
-                    doc.text(dateRangeText, pageWidth / 2, y, {
-                        align: 'center'
+                    doc.setTextColor(0);
+                    const deptSelectedText = ($('#department_dropdown option:selected').text() || '').trim();
+                    const deptLabel = deptSelectedText && deptSelectedText !== '-- Select Department --' ? deptSelectedText : 'All';
+
+                    // Build display date label using existing displayFrom/displayTo (dd/mm/yyyy) but render as dd-mm-yyyy
+                    const normalizeDash = (val) => (val || '').replace(/\//g, '-');
+                    let dateLabel;
+                    if (displayFrom && displayTo) {
+                        dateLabel = (displayFrom === displayTo) ?
+                            normalizeDash(displayFrom) :
+                            `${normalizeDash(displayFrom)} - ${normalizeDash(displayTo)}`;
+                    } else {
+                        dateLabel = reportDate; // fallback to generated date
+                    }
+
+                    doc.text(`Department: ${deptLabel}`, marginX, y);
+                    doc.text(`Date: ${dateLabel}`, pageWidth - marginX, y, {
+                        align: 'right'
                     });
 
-                    y += 9;
+                    // === HEADER SEPARATOR LINE ===
+                    const headerBottomY = y + 4;
+                    doc.setDrawColor(0);
+                    doc.setLineWidth(0.3);
+                    doc.line(15, headerBottomY, pageWidth - 15, headerBottomY);
+
+                    y = headerBottomY + 7;
 
                     // === FETCH ALL DEPARTMENTS ===
                     let allDepartments = [];
@@ -4986,6 +5724,13 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
 
                     // === BUILD SUMMARY DATA ===
                     // Use the same data source as the charts to ensure accuracy
+                    // Check if charts have data
+                    if (!deptCountChart || !deptCountChart.data || !deptCountChart.data.labels ||
+                        !deptPercentageChart || !deptPercentageChart.data || !deptPercentageChart.data.datasets) {
+                        alert('Chart data is not available. Please ensure filters are applied and data is loaded.');
+                        return;
+                    }
+
                     const chartLabels = deptCountChart.data.labels;
                     const chartCounts = deptCountChart.data.datasets[0].data;
                     const chartPercentages = deptPercentageChart.data.datasets[0].data;
@@ -5029,7 +5774,9 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
                         });
                         if (respTotals && respTotals.success && Array.isArray(respTotals.data)) {
                             const totalsMap = {};
-                            respTotals.data.forEach(r => { totalsMap[r.dept || ''] = parseInt(r.total_students || 0, 10); });
+                            respTotals.data.forEach(r => {
+                                totalsMap[r.dept || ''] = parseInt(r.total_students || 0, 10);
+                            });
                             sumDefaultForLabels = chartLabels.reduce((s, d) => s + (totalsMap[d] || defaultDeptCounts[d] || 0), 0);
                         } else {
                             sumDefaultForLabels = chartLabels.reduce((s, d) => s + (defaultDeptCounts[d] || 0), 0);
@@ -5052,7 +5799,9 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
 
                     // === SUMMARY TABLE LEFT ===
                     // Reserve bottom space so table doesn't overlap footer
-                    const footerReserve = 18; // mm
+                    // const footerReserve = 18; // mm
+                    // Reserve bottom space so table doesn't overlap footer/signatures
+                    const footerReserve = 30; // mm
                     // Shorten some header labels for DC PDF export only
                     try {
                         const occIdx = headers.findIndex(h => String(h).toLowerCase().includes('occurrence'));
@@ -5074,7 +5823,7 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
                         theme: 'grid',
                         headStyles: {
                             fontSize: 9,
-                            fillColor: [40, 116, 166]
+                            fillColor: [9, 53, 82]
                         },
                         bodyStyles: {
                             fontSize: 9,
@@ -5145,29 +5894,60 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
                         // Ensure the table fits the printable page width and columns wrap
                         tableWidth: pageWidth - (marginX * 2),
                         // Column widths tuned so their sum does not exceed available width
+                        //change - line 5402-5445
                         columnStyles: {
-                            0: { cellWidth: 7 },   // S.No
-                            1: { cellWidth: 19 },  // Reg No
-                            2: { cellWidth: 20 },  // Name
-                            3: { cellWidth: 10 },  // Dept
-                            4: { cellWidth: 7 },   // Year
-                            5: { cellWidth: 14 },  // Entry Date
-                            6: { cellWidth: 33 },  // Reason / Remarks (wraps)
-                            7: { cellWidth: 9 },   // Occurrence
-                            8: { cellWidth: 15 },   // Action Taken
-                            9: { cellWidth: 19 },   // Mentor
-                            10: { cellWidth: 11 },  // Status
-                            11: { cellWidth: 14 },  // Close Date
-                            12: { cellWidth: 22 }  // Entered By
+                            0: {
+                                cellWidth: 7
+                            },
+                            // S.No
+                            1: {
+                                cellWidth: 18
+                            }, // Reg No
+                            2: {
+                                cellWidth: 18
+                            }, // Name
+                            3: {
+                                cellWidth: 9
+                            }, // Dept
+                            4: {
+                                cellWidth: 7
+                            }, // Year
+                            5: {
+                                cellWidth: 14
+                            }, // Entry Date
+                            6: {
+                                cellWidth: 8
+                            }, // Entry Time
+                            7: {
+                                cellWidth: 28
+                            }, // Reason / Remarks (wraps)
+                            8: {
+                                cellWidth: 8
+                            }, // Occurrence
+                            9: {
+                                cellWidth: 11.5
+                            }, // Action Taken
+                            10: {
+                                cellWidth: 17
+                            }, // Mentor
+                            11: {
+                                cellWidth: 11
+                            }, // Status
+                            12: {
+                                cellWidth: 14
+                            }, // Close Date
+                            13: {
+                                cellWidth: 22
+                            } // Entered By
                         }, // Adjusted column widths to fit A4 printable area
                         // html: tableId,
-                          head: [headers],
+                        head: [headers],
                         body: body,
                         startY: y,
                         theme: 'striped',
                         headStyles: {
 
-                            fillColor: [40, 116, 166],
+                            fillColor: [9, 53, 82],
                             textColor: [255, 255, 255], // White text for header
                             fontStyle: 'bold',
                             halign: 'center'
@@ -5196,7 +5976,7 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
                             bottom: footerReserve
                         },
                         showHead: 'everyPage', // Show header on every page
-                        didParseCell: function (data) {
+                        didParseCell: function(data) {
                             // Determine occurrence column index once
                             const occurrenceColIndex = headers.findIndex(h => h
                                 .toLowerCase() ===
@@ -5237,67 +6017,114 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
                         }
                     });
 
-                    // After table is rendered, stamp footer on every page: timestamp (left) and "Page X of Y" (right)
+                    // // After table is rendered, stamp footer on every page: timestamp (left) and "Page X of Y" (right)
+                    // try {
+                    //     var computedPageWidth = (doc.internal && doc.internal.pageSize && (doc.internal.pageSize.getWidth ? doc.internal.pageSize.getWidth() : doc.internal.pageSize.width)) || 210;
+                    //     var computedPageHeight = (doc.internal && doc.internal.pageSize && (doc.internal.pageSize.getHeight ? doc.internal.pageSize.getHeight() : doc.internal.pageSize.height)) || 297;
+
+                    //     // Determine total pages
+                    //     var totalPages = 1;
+                    //     if (typeof doc.getNumberOfPages === 'function') {
+                    //         totalPages = doc.getNumberOfPages();
+                    //     } else if (doc.internal && typeof doc.internal.getNumberOfPages === 'function') {
+                    //         totalPages = doc.internal.getNumberOfPages();
+                    //     } else if (doc.internal && doc.internal.pages) {
+                    //         totalPages = Object.keys(doc.internal.pages).length;
+                    //     }
+                    // Add centered page numbers and last-page signature lines
                     try {
-                        var computedPageWidth = (doc.internal && doc.internal.pageSize && (doc.internal.pageSize.getWidth ? doc.internal.pageSize.getWidth() : doc.internal.pageSize.width)) || 210;
-                        var computedPageHeight = (doc.internal && doc.internal.pageSize && (doc.internal.pageSize.getHeight ? doc.internal.pageSize.getHeight() : doc.internal.pageSize.height)) || 297;
+                        const totalPages = (typeof doc.getNumberOfPages === 'function') ?
+                            doc.getNumberOfPages() :
+                            (doc.internal && typeof doc.internal.getNumberOfPages === 'function') ?
+                            doc.internal.getNumberOfPages() :
+                            (doc.internal && doc.internal.pages ? Object.keys(doc.internal.pages).length : 1);
 
-                        // Determine total pages
-                        var totalPages = 1;
-                        if (typeof doc.getNumberOfPages === 'function') {
-                            totalPages = doc.getNumberOfPages();
-                        } else if (doc.internal && typeof doc.internal.getNumberOfPages === 'function') {
-                            totalPages = doc.internal.getNumberOfPages();
-                        } else if (doc.internal && doc.internal.pages) {
-                            totalPages = Object.keys(doc.internal.pages).length;
-                        }
+                        //     var footerY = computedPageHeight - 10;
+                        //     doc.setFont('helvetica', 'italic', 'bold');
+                        //     doc.setFontSize(7);
+                        //     doc.setTextColor(0);
 
-                        var footerY = computedPageHeight - 10;
-                        doc.setFont('helvetica', 'italic', 'bold');
-                        doc.setFontSize(7);
+                        //     // Compute single timestamp in DD-MM-YYYY hh:mm:ss AM/PM format
+                        //     try {
+                        //         var now = new Date();
+                        //         var dd = String(now.getDate()).padStart(2, '0');
+                        //         var mm = String(now.getMonth() + 1).padStart(2, '0');
+                        //         var yyyy = now.getFullYear();
+                        //         var hr = now.getHours();
+                        //         var ampm = hr >= 12 ? 'PM' : 'AM';
+                        //         hr = hr % 12;
+                        //         hr = hr ? hr : 12;
+                        //         var hh = String(hr).padStart(2, '0');
+                        //         var min = String(now.getMinutes()).padStart(2, '0');
+                        //         var sec = String(now.getSeconds()).padStart(2, '0');
+                        //         var ts = dd + '-' + mm + '-' + yyyy + ' ' + hh + ':' + min + ':' + sec + ' ' + ampm;
+
+                        //         for (var p = 1; p <= totalPages; p++) {
+                        //             try {
+                        //                 doc.setPage(p);
+                        //             } catch (e) {}
+                        //             // doc.text('Generated By KR Connect on: ' + ts, marginX, footerY);
+                        //             // doc.text('Page ' + p + ' of ' + totalPages, computedPageWidth - marginX, footerY, {
+                        //             //     align: 'right'
+                        //             // });
+                        //         }
+                        //     } catch (e) {
+                        //         // fallback: simple locale string
+                        //         for (var p = 1; p <= totalPages; p++) {
+                        //             try {
+                        //                 doc.setPage(p);
+                        //             } catch (e) {}
+                        //             // doc.text('Generated By KR Connect on: ' + new Date().toLocaleString(), marginX, footerY);
+                        //             // doc.text('Page ' + p + ' of ' + totalPages, computedPageWidth - marginX, footerY, {
+                        //             //     align: 'right'
+                        //             // });
+                        //         }
+                        //     }
+                        // } catch (e) {
+                        //     // safe fail: still save PDF
+                        // }
+                        const footerY = pageHeight - 10;
+                        doc.setFont('helvetica', 'normal');
+                        doc.setFontSize(8);
                         doc.setTextColor(0);
-
-                        // Compute single timestamp in DD-MM-YYYY hh:mm:ss AM/PM format
-                        try {
-                            var now = new Date();
-                            var dd = String(now.getDate()).padStart(2, '0');
-                            var mm = String(now.getMonth() + 1).padStart(2, '0');
-                            var yyyy = now.getFullYear();
-                            var hr = now.getHours();
-                            var ampm = hr >= 12 ? 'PM' : 'AM';
-                            hr = hr % 12;
-                            hr = hr ? hr : 12;
-                            var hh = String(hr).padStart(2, '0');
-                            var min = String(now.getMinutes()).padStart(2, '0');
-                            var sec = String(now.getSeconds()).padStart(2, '0');
-                            var ts = dd + '-' + mm + '-' + yyyy + ' ' + hh + ':' + min + ':' + sec + ' ' + ampm;
-
-                            for (var p = 1; p <= totalPages; p++) {
-                                try {
-                                    doc.setPage(p);
-                                } catch (e) {}
-                                doc.text('Generated By KR Connect on: ' + ts, marginX, footerY);
-                                doc.text('Page ' + p + ' of ' + totalPages, computedPageWidth - marginX, footerY, {
-                                    align: 'right'
-                                });
-                            }
-                        } catch (e) {
-                            // fallback: simple locale string
-                            for (var p = 1; p <= totalPages; p++) {
-                                try {
-                                    doc.setPage(p);
-                                } catch (e) {}
-                                doc.text('Generated By KR Connect on: ' + new Date().toLocaleString(), marginX, footerY);
-                                doc.text('Page ' + p + ' of ' + totalPages, computedPageWidth - marginX, footerY, {
-                                    align: 'right'
-                                });
-                            }
+                        for (let p = 1; p <= totalPages; p++) {
+                            try {
+                                doc.setPage(p);
+                            } catch (e) {}
+                            doc.text('Page ' + p, pageWidth / 2, footerY, {
+                                align: 'center'
+                            });
                         }
+
+                        // HOD & Principal signatures on the last page only
+                        const sigY = pageHeight - 25;
+                        try {
+                            doc.setPage(totalPages);
+                        } catch (e) {}
+                        doc.setDrawColor(0);
+                        doc.setLineWidth(0.5);
+                        // HOD (increase center gap further)
+                        // doc.line(25, sigY, 75, sigY);
+                        // doc.text('HOD Signature', 50, sigY + 7, { align: 'center' });
+                        // Principal (increase center gap further)
+                        doc.line(pageWidth - 75, sigY, pageWidth - 25, sigY);
+                        doc.text('Principal Signature', pageWidth - 50, sigY + 7, {
+                            align: 'center'
+                        });
                     } catch (e) {
                         // safe fail: still save PDF
                     }
 
                     doc.save(reportTitle + ".pdf");
+
+                    // Sweet alert for successful PDF generation
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'PDF Generated!',
+                        text: 'Discipline report downloaded successfully.',
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
 
                 } else if (type === 'excel') {
 
@@ -5326,12 +6153,12 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
                         return rowData;
                     });
 
-                    const wsData = [
-                        ["Report Generated On: " + reportDate],
-                        [dateRangeText],
-                        headers,
-                        ...sanitizedRows
-                    ];
+                    // const wsData = [
+                    //     ["Report Generated On: " + reportDate],
+                    //     [dateRangeText],
+                    //     headers,
+                    //     ...sanitizedRows
+                    // ];
 
                     const wb = XLSX.utils.book_new();
                     const ws = XLSX.utils.aoa_to_sheet(wsData);
@@ -5525,7 +6352,11 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
                         url: 'DC_discipline_api.php',
                         type: 'POST',
                         dataType: 'json',
-                        data: { action: 'read_validated', from_date: fromDate || '', to_date: toDate || '' }
+                        data: {
+                            action: 'read_validated',
+                            from_date: fromDate || '',
+                            to_date: toDate || ''
+                        }
                     });
                     if (resp && resp.success && Array.isArray(resp.data)) {
                         // Map server objects to arrays in table column order
@@ -5536,7 +6367,13 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
                                 item.s_name || '-',
                                 item.dept || '-',
                                 item.year || '-',
-                                (function(){ try { return formatDateToDDMMYYYY(item.entry_date) || '-'; } catch(e) { return item.entry_date || '-'; } })(),
+                                (function() {
+                                    try {
+                                        return formatDateToDDMMYYYY(item.entry_date) || '-';
+                                    } catch (e) {
+                                        return item.entry_date || '-';
+                                    }
+                                })(),
                                 // Reason: issue_name with time/place appended if present
                                 (function() {
                                     let r = item.issue_name || '';
@@ -5564,7 +6401,9 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
                 if (dtInstance) {
                     // Read visible (filtered) rows from DataTable DOM nodes to preserve column order and placeholders
                     try {
-                        $(dtInstance.rows({ search: 'applied' }).nodes()).each(function() {
+                        $(dtInstance.rows({
+                            search: 'applied'
+                        }).nodes()).each(function() {
                             const cols = $(this).find('td').toArray().map(td => $(td).html());
                             if (cols.length) rows.push(cols);
                         });
@@ -5706,7 +6545,9 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
                     y += 6;
                     doc.setFontSize(9);
                     doc.setFont(undefined, 'normal');
-                    doc.text(`Report Date: ${reportRangeFormatted}`, pageWidth / 2, y, { align: 'center' });
+                    doc.text(`Report Date: ${reportRangeFormatted}`, pageWidth / 2, y, {
+                        align: 'center'
+                    });
                 }
 
                 y += 6;
@@ -5837,3 +6678,1022 @@ var row = '<tr data-issue-id="' + issue.i_id + '">' +
         }
     })();
 </script>
+
+<script>
+    // Unlock Windows (moved from IQAC.php)
+    (function() {
+        function dcEscapeHtml(value) {
+            return String(value || '').replace(/[&<>"']/g, function(m) {
+                return {
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#39;'
+                } [m];
+            });
+        }
+
+        function dcEscapeAttr(value) {
+            return dcEscapeHtml(value);
+        }
+
+        function dcFormatDateToDDMMYYYY(dateString) {
+            if (!dateString) return '-';
+            const raw = String(dateString).trim();
+            if (!raw) return '-';
+            const datePart = raw.split(' ')[0];
+
+            // Already formatted
+            if (/^\d{2}-\d{2}-\d{4}$/.test(datePart)) return datePart;
+
+            // Common DB format
+            if (/^\d{4}-\d{2}-\d{2}$/.test(datePart)) {
+                const parts = datePart.split('-');
+                return `${parts[2]}-${parts[1]}-${parts[0]}`;
+            }
+
+            const d = new Date(raw);
+            if (isNaN(d.getTime())) return datePart;
+
+            const dd = String(d.getDate()).padStart(2, '0');
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const yyyy = d.getFullYear();
+            return `${dd}-${mm}-${yyyy}`;
+        }
+
+        function dcFormatTimeToHHMM(timeValue) {
+            if (timeValue === null || timeValue === undefined) return '----';
+            const s = String(timeValue).trim();
+            if (!s) return '----';
+            const m = s.match(/^(\d{2}):(\d{2})/);
+            if (m) return `${m[1]}:${m[2]}`;
+            return s;
+        }
+
+        function destroyDtSafe(selector, instanceKey) {
+            try {
+                if (window[instanceKey] && $.fn.DataTable.isDataTable(selector)) {
+                    window[instanceKey].clear().destroy();
+                }
+            } catch (e) {
+                try {
+                    if ($.fn.DataTable.isDataTable(selector)) {
+                        $(selector).DataTable().destroy();
+                    }
+                } catch (er) {}
+            }
+            window[instanceKey] = null;
+        }
+
+        function populateDcUnlockTables(data, unlockReasonMap) {
+            const rows = Array.isArray(data) ? data : [];
+            const lockedRows = rows.filter(r => String(r.status || '').toLowerCase() === 'locked' && r.requested_at);
+            const remarkLocked = lockedRows.filter(r => !String(r.action_taken || '').trim());
+            const closeLocked = lockedRows.filter(r => !!String(r.action_taken || '').trim());
+
+            const remarkBody = $('#dcUnlockRemarkBody');
+            const closeBody = $('#dcUnlockCloseBody');
+            // Destroy DataTables before touching DOM to avoid blank/hidden tables
+            destroyDtSafe('#dcUnlockRemarkTable', 'dcUnlockRemarkTable');
+            destroyDtSafe('#dcUnlockCloseTable', 'dcUnlockCloseTable');
+            remarkBody.empty();
+            closeBody.empty();
+
+            remarkLocked.forEach((row, idx) => {
+                const reasonKey = `remark:${row.s_id}`;
+                const unlockReason = (unlockReasonMap && unlockReasonMap[reasonKey]) ?
+                    unlockReasonMap[reasonKey] :
+                    (row.remark_unlock_reason || '');
+                const entryDate = dcFormatDateToDDMMYYYY(row.entry_date || row.entry_date_raw || '');
+                const entryTime = dcFormatTimeToHHMM(row.entry_time || row.entry_time_raw || '');
+                remarkBody.append(`
+                    <tr>
+                        <td>${idx + 1}</td>
+                        <td>${row.sreg_no || ''}</td>
+                        <td>${row.s_name || ''}</td>
+                        <td>${row.year || ''}</td>
+                        <td>${row.dept || ''}</td>
+                        <td>${row.mentor || ''}</td>
+                        <td>${row.occurrence || ''}</td>
+                        <td>${entryDate}</td>
+                        <td>${entryTime}</td>
+                        
+                        <td>
+                           <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-success btn-sm rounded-circle btn-unlock-window"
+                                style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;"
+                                data-scope="remark" data-id="${row.s_id}" data-reg="${row.sreg_no || ''}"
+                                data-name="${dcEscapeAttr(row.s_name || '')}" data-reason="${dcEscapeAttr(unlockReason || '')}">
+                                <i class="fas fa-check me-1"></i>
+                            </button>
+                            <button type="button" class="btn btn-danger btn-sm rounded-circle dc_rejected_unlock_btn"
+                                style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;"
+                                data-scope="reject_remark" data-id="${row.s_id}" data-reg="${row.sreg_no || ''}"
+                                data-name="${dcEscapeAttr(row.s_name || '')}" data-reason="${dcEscapeAttr(unlockReason || '')}">
+                                <i class="fas fa-x me-1"></i>
+                            </button>
+                        </div>
+                        </td>
+                    </tr>
+                `);
+            });
+
+            closeLocked.forEach((row, idx) => {
+                const reasonKey = `close:${row.s_id}`;
+                const unlockReason = (unlockReasonMap && unlockReasonMap[reasonKey]) ?
+                    unlockReasonMap[reasonKey] :
+                    (row.close_unlock_reason || '');
+                const entryDate = dcFormatDateToDDMMYYYY(row.entry_date || row.entry_date_raw || '');
+                const entryTime = dcFormatTimeToHHMM(row.entry_time || row.entry_time_raw || '');
+                closeBody.append(`
+                    <tr>
+                        <td>${idx + 1}</td>
+                        <td>${row.sreg_no || ''}</td>
+                        <td>${row.s_name || ''}</td>
+                        <td>${row.year || ''}</td>
+                        <td>${row.dept || ''}</td>
+                        <td>${row.mentor || ''}</td>
+                        <td>${row.occurrence || ''}</td>
+                        <td>${entryDate}</td>
+                        <td>${entryTime}</td>
+                        
+                        <td>
+                            <button type="button" class="btn btn-sm btn-danger btn-unlock-window"
+                                data-scope="close" data-id="${row.s_id}" data-reg="${row.sreg_no || ''}"
+                                data-name="${dcEscapeAttr(row.s_name || '')}" data-reason="${dcEscapeAttr(unlockReason || '')}">
+                                <i class="fas fa-unlock me-1"></i>Unlock Close
+                            </button>
+                        </td>
+                    </tr>
+                `);
+            });
+
+            window.dcUnlockRemarkTable = $('#dcUnlockRemarkTable').DataTable({
+                searching: true,
+                paging: true,
+                ordering: true,
+                destroy: true,
+                responsive: false,
+                scrollX: true,
+                scrollCollapse: true,
+                autoWidth: true,
+                pageLength: 10,
+                language: {
+                    emptyTable: 'No remark-locked records currently.'
+                }
+            });
+
+            window.dcUnlockCloseTable = $('#dcUnlockCloseTable').DataTable({
+                searching: true,
+                paging: true,
+                ordering: true,
+                destroy: true,
+                responsive: false,
+                scrollX: true,
+                scrollCollapse: true,
+                autoWidth: true,
+                pageLength: 10,
+                language: {
+                    emptyTable: 'No close-locked records currently.'
+                }
+            });
+
+            setTimeout(() => {
+                try {
+                    if (window.dcUnlockRemarkTable) window.dcUnlockRemarkTable.columns.adjust();
+                } catch (e) {}
+                try {
+                    if (window.dcUnlockCloseTable) window.dcUnlockCloseTable.columns.adjust();
+                } catch (e) {}
+            }, 50);
+        }
+
+        function loadDcUnlockData() {
+            function loadLockedData() {
+                $.ajax({
+                    url: 'DC_discipline_api.php',
+                    type: 'POST',
+                    dataType: 'json',
+                    data: {
+                        action: 'fetch_unlock_data'
+                    }
+                }).done(function(resp) {
+                    if (resp && resp.success) {
+                        const rows = (resp.data && resp.data.disciplineData) ? resp.data.disciplineData : [];
+                        populateDcUnlockTables(rows, {});
+                        unlockDataReady = true;
+                    } else {
+                        if (!unlockDataReady) {
+                            populateDcUnlockTables([], {});
+                        }
+                        const msg = (resp && (resp.message || resp.error)) ? (resp.message || resp.error) : 'Unable to load unlock records.';
+                        if (window.Swal) {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Load Failed',
+                                text: msg
+                            });
+                        } else {
+                            alert(msg);
+                        }
+                    }
+                }).fail(function() {
+                    if (!unlockDataReady) {
+                        populateDcUnlockTables([], {});
+                    }
+                    if (window.Swal) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Server Error',
+                            text: 'Error while loading unlock records.'
+                        });
+                    } else {
+                        alert('Error while loading unlock records.');
+                    }
+                });
+            }
+
+            loadLockedData();
+        }
+
+        let unlockLoadedOnce = false;
+        let unlockDataReady = false;
+
+        $(document).on('shown.bs.tab', '#dc-unlock-tab', function() {
+            if (!unlockLoadedOnce) {
+                unlockLoadedOnce = true;
+                loadDcUnlockData();
+            } else {
+                setTimeout(() => {
+                    try {
+                        if (window.dcUnlockRemarkTable) window.dcUnlockRemarkTable.columns.adjust();
+                    } catch (e) {}
+                    try {
+                        if (window.dcUnlockCloseTable) window.dcUnlockCloseTable.columns.adjust();
+                    } catch (e) {}
+                }, 150);
+            }
+        });
+
+        $(document).on('shown.bs.tab', '#dc-unlock-remark-tab', function() {
+            setTimeout(() => {
+                try {
+                    if (window.dcUnlockRemarkTable) window.dcUnlockRemarkTable.columns.adjust();
+                } catch (e) {}
+            }, 150);
+        });
+
+        $(document).on('shown.bs.tab', '#dc-unlock-close-tab', function() {
+            setTimeout(() => {
+                try {
+                    if (window.dcUnlockCloseTable) window.dcUnlockCloseTable.columns.adjust();
+                } catch (e) {}
+            }, 150);
+        });
+
+        let unlockReportLoadedOnce = false;
+        $(document).on('shown.bs.tab', '#dc-unlock-report-tab', function() {
+            if (!unlockReportLoadedOnce) {
+                unlockReportLoadedOnce = true;
+                loadUnlockReportTable();
+            }
+            setTimeout(() => {
+                try {
+                    if (window.dcUnlockReportTable) window.dcUnlockReportTable.columns.adjust();
+                } catch (e) {}
+            }, 150);
+        });
+
+        // Unlock handlers: reset weekly timer server-side (same API used by IQAC)
+        $(document).on('click', '#dc-unlock .btn-unlock-window', function() {
+            const $btn = $(this);
+            const recordId = $btn.data('id');
+            const scope = ($btn.data('scope') === 'close') ? 'close' : 'remark';
+            const regNo = $btn.data('reg') || '';
+            const sName = $btn.data('name') || '';
+            const reason = $btn.data('reason') || '';
+
+            if (!recordId) return;
+
+            const unlockTypeLabel = scope === 'close' ? 'Close Window' : 'Remark Window';
+
+            const title = scope === 'close' ? 'Unlock Close Window?' : 'Unlock Remark?';
+            const html = `<div class="text-start">
+                <p><strong>Register No:</strong> ${dcEscapeHtml(regNo || '-')}</p>
+                <p><strong>Name:</strong> ${dcEscapeHtml(sName || '-')}</p>
+                <p><strong>Reason:</strong> ${dcEscapeHtml(reason || '-')}</p>
+            </div>`;
+
+            const proceed = () => {
+                $btn.prop('disabled', true);
+                $.ajax({
+                    url: 'DC_discipline_api.php',
+                    type: 'POST',
+                    dataType: 'json',
+                    data: {
+                        action: 'hod_unlock_timeout',
+                        record_id: recordId,
+                        scope: scope
+                    },
+                    success: function(resp) {
+                        if (resp && resp.success) {
+                            // Update UI immediately (no manual refresh needed)
+                            try {
+                                const $tr = $btn.closest('tr');
+                                const $row = $tr.hasClass('child') ? $tr.prev() : $tr;
+                                if (scope === 'close' && window.dcUnlockCloseTable) {
+                                    window.dcUnlockCloseTable.row($row).remove().draw(false);
+                                } else if (window.dcUnlockRemarkTable) {
+                                    window.dcUnlockRemarkTable.row($row).remove().draw(false);
+                                }
+                            } catch (e) {}
+
+                            if (window.Swal) {
+                                let alertMessage = resp.message || 'Window unlocked successfully.';
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Unlocked Successfully',
+                                    html: `<p>${alertMessage}</p>`,
+                                    confirmButtonColor: '#28a745',
+                                    confirmButtonText: 'OK',
+                                    width: '550px'
+                                });
+                            }
+                            // Also re-fetch to keep both tables in sync (e.g., if the record appears in both lists)
+                            setTimeout(loadDcUnlockData, 200);
+                        } else {
+                            const msg = (resp && resp.message) ? resp.message : 'Unable to unlock window.';
+                            if (window.Swal) {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Unlock Failed',
+                                    text: msg
+                                });
+                            } else {
+                                alert(msg);
+                            }
+                            $btn.prop('disabled', false);
+                        }
+                    },
+                    error: function() {
+                        if (window.Swal) {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Server Error',
+                                text: 'Error while unlocking window from server.'
+                            });
+                        } else {
+                            alert('Error while unlocking window from server.');
+                        }
+                        $btn.prop('disabled', false);
+                    }
+                });
+            };
+
+            if (window.Swal) {
+                Swal.fire({
+                    icon: 'question',
+                    title: title,
+                    html: html,
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes, unlock',
+                    cancelButtonText: 'Cancel'
+                }).then(r => {
+                    if (r.isConfirmed) proceed();
+                });
+            } else {
+                if (confirm(title + '\n' + 'Register No: ' + regNo + '\nName: ' + sName)) proceed();
+            }
+        });
+
+        // dc unlock reject modal trigger
+        // Open Reject Modal
+$(document).on('click', '.dc_rejected_unlock_btn', function () {
+
+    const recordId = $(this).data('id');
+
+    // Store record ID inside hidden input
+    $('#dc_reject_record_id').val(recordId);
+
+    // Clear old feedback
+    $('#dc_reject_feedback').val('');
+
+    // Show modal
+    const modal = new bootstrap.Modal(document.getElementById('dc_reject_unlock_modal'));
+    modal.show();
+});
+
+// submit button unlock rejection modal
+// Submit Reject Feedback
+$(document).on('click', '#dc_reject_submit_btn', function () {
+
+    const recordId = $('#dc_reject_record_id').val();
+    const feedback = $('#dc_reject_feedback').val().trim();
+
+    if (!feedback) {
+        alert('Feedback is required.');
+        return;
+    }
+
+    const $btn = $(this);
+    $btn.prop('disabled', true);
+
+    $.ajax({
+        url: 'DC_discipline_api.php',
+        type: 'POST',
+        dataType: 'json',
+        data: {
+            action: 'dc_reject_unlock_request',
+            record_id: recordId,
+            feedback: feedback
+        },
+        success: function (resp) {
+            if (resp && resp.success) {
+
+                // Close modal
+                bootstrap.Modal.getInstance(
+                    document.getElementById('dc_reject_unlock_modal')
+                ).hide();
+
+                alert(resp.message || 'Rejected successfully.');
+
+                // Optional: refresh table
+                loadDcUnlockData();
+
+            } else {
+                alert(resp.message || 'Failed to reject.');
+            }
+
+            $btn.prop('disabled', false);
+        },
+        error: function () {
+            alert('Server error while rejecting.');
+            $btn.prop('disabled', false);
+        }
+    });
+});
+
+
+
+    })();
+</script>
+<!--change 2-->
+<!-- Unlock Download Modal Script -->
+<script>
+(function() {
+    // Load mentors when department is selected
+    $('#unlockDepartmentFilter').on('change', function() {
+        const selectedDept = $(this).val();
+        loadMentorsByDepartment(selectedDept);
+    });
+
+    function loadMentorsByDepartment(department) {
+        console.log('Loading mentors for department:', department);
+        
+        $.ajax({
+            url: 'DC_discipline_api.php',
+            type: 'POST',
+            dataType: 'json',
+            contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+            data: {
+                action: 'get_mentors_by_departments',
+                departments: JSON.stringify(department ? [department] : [])
+            },
+            success: function(response) {
+                console.log('Mentors response:', response);
+                const mentorSelect = $('#unlockMentorFilter');
+                mentorSelect.empty();
+                mentorSelect.append('<option value="">All staffs</option>');
+                
+                if (response.success && response.mentors && response.mentors.length > 0) {
+                    response.mentors.forEach(mentor => {
+                        mentorSelect.append(`<option value="${escapeHtml(mentor)}">${escapeHtml(mentor)}</option>`);
+                    });
+                } else {
+                    mentorSelect.append('<option value="" disabled>No mentors found</option>');
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('Error loading mentors:', status, error, xhr.responseText);
+                const mentorSelect = $('#unlockMentorFilter');
+                mentorSelect.empty();
+                mentorSelect.append('<option value="">All Mentors</option>');
+                mentorSelect.append('<option value="" disabled>Error loading mentors</option>');
+            }
+        });
+    }
+
+    // Helper function to escape HTML
+    function escapeHtml(text) {
+        if (!text) return '';
+        return String(text)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    // Set default date values when modal opens
+    $('#unlockDownloadModal').on('shown.bs.modal', function() {
+        const today = new Date().toISOString().split('T')[0];
+        const firstDayOfMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0];
+        
+        if (!$('#unlockFromDate').val()) {
+            $('#unlockFromDate').val(firstDayOfMonth);
+        }
+        if (!$('#unlockToDate').val()) {
+            $('#unlockToDate').val(today);
+        }
+        
+        // Reset filters
+        $('#unlockDepartmentFilter').val('');
+        $('#unlockMentorFilter').empty().append('<option value="">All Mentors</option>');
+        
+        // Load all mentors initially
+        loadMentorsByDepartment('');
+    });
+})();
+
+// Download function for unlock reports
+function downloadUnlockReportAs(format) {
+    const fromDate = $('#unlockFromDate').val();
+    const toDate = $('#unlockToDate').val();
+    const selectedDept = $('#unlockDepartmentFilter').val();
+    const selectedMentor = $('#unlockMentorFilter').val();
+    const downloadType = window.unlockDownloadType || 'mentor';
+
+    // Validate dates
+    if (!fromDate || !toDate) {
+        alert('Please select both From and To dates.');
+        return;
+    }
+
+    if (new Date(fromDate) > new Date(toDate)) {
+        $('#unlockDateWarning').show();
+        return;
+    }
+    $('#unlockDateWarning').hide();
+
+    // Close modal
+    $('#unlockDownloadModal').modal('hide');
+
+    // Show loading message
+    if (window.Swal) {
+        Swal.fire({
+            title: 'Generating Report...',
+            html: 'Please wait while we prepare your report.',
+            allowOutsideClick: false,
+            didOpen: () => {
+                Swal.showLoading();
+            }
+        });
+    }
+
+    // Prepare filter arrays
+    const departments = selectedDept ? [selectedDept] : [];
+    const mentors = selectedMentor ? [selectedMentor] : [];
+
+    // Fetch data from API
+    $.ajax({
+        url: 'DC_discipline_api.php',
+        type: 'POST',
+        dataType: 'json',
+        contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+        data: {
+            action: 'get_unlock_locked_records',
+            from_date: fromDate,
+            to_date: toDate,
+            departments: JSON.stringify(departments),
+            mentors: JSON.stringify(mentors),
+            unlock_type: downloadType
+        },
+        success: function(response) {
+            if (window.Swal) Swal.close();
+
+            console.log('Full API Response:', response);
+            console.log('Success:', response.success);
+            console.log('Data count:', response.data ? response.data.length : 0);
+            console.log('Debug info:', response.debug);
+
+            if (!response.success || !response.data || response.data.length === 0) {
+                if (window.Swal) {
+                    Swal.fire({
+                        icon: 'info',
+                        title: 'No Records Found',
+                        html: 'No locked records found for the selected filters.<br><br><small>Debug: Check browser console (F12) for details</small>'
+                    });
+                } else {
+                    alert('No locked records found for the selected filters.');
+                }
+                return;
+            }
+
+            renderUnlockReportTable(response.data);
+
+            // Generate report based on format
+            if (format === 'excel') {
+                generateUnlockExcel(response.data, fromDate, toDate, downloadType);
+            } else if (format === 'pdf') {
+                generateUnlockPDF(response.data, fromDate, toDate, downloadType);
+            }
+        },
+        error: function(xhr, status, error) {
+            console.error('AJAX Error:', status, error);
+            console.error('Response Status:', xhr.status);
+            console.error('Response Text:', xhr.responseText);
+            
+            let errorMsg = 'Failed to fetch unlock records from server.';
+            
+            // Try to parse error response
+            try {
+                if (xhr.responseText) {
+                    const response = JSON.parse(xhr.responseText);
+                    if (response.message) {
+                        errorMsg = response.message;
+                    }
+                }
+            } catch (e) {
+                // If not JSON, use response text
+                if (xhr.responseText && xhr.responseText.length < 500) {
+                    errorMsg = 'Server error: ' + xhr.responseText.substring(0, 200);
+                }
+            }
+            
+            if (window.Swal) {
+                Swal.close();
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: errorMsg
+                });
+            } else {
+                alert(errorMsg);
+            }
+        }
+    });
+}
+//change 1 
+function loadUnlockReportTable() {
+    const today = new Date().toISOString().split('T')[0];
+    const firstDayOfMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0];
+    const fromDate = $('#unlockFromDate').val() || firstDayOfMonth;
+    const toDate = $('#unlockToDate').val() || today;
+    const selectedDept = $('#unlockDepartmentFilter').val();
+    const selectedMentor = $('#unlockMentorFilter').val();
+    const downloadType = window.unlockDownloadType || 'mentor';
+
+    const departments = selectedDept ? [selectedDept] : [];
+    const mentors = selectedMentor ? [selectedMentor] : [];
+
+    $.ajax({
+        url: 'DC_discipline_api.php',
+        type: 'POST',
+        dataType: 'json',
+        contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+        data: {
+            action: 'get_unlock_locked_records',
+            from_date: fromDate,
+            to_date: toDate,
+            departments: JSON.stringify(departments),
+            mentors: JSON.stringify(mentors),
+            unlock_type: downloadType
+        },
+        success: function(response) {
+            if (response && response.success && Array.isArray(response.data)) {
+                renderUnlockReportTable(response.data);
+            } else {
+                renderUnlockReportTable([]);
+            }
+        },
+        error: function(xhr, status, error) {
+            console.error('Unlock report load failed:', status, error, xhr.responseText);
+            renderUnlockReportTable([]);
+        }
+    });
+}
+
+//end change 1
+
+function renderUnlockReportTable(rows) {
+    const data = Array.isArray(rows) ? rows : [];
+    const $body = $('#dcUnlockReportBody');
+    try {
+        if (window.dcUnlockReportTable && $.fn.DataTable.isDataTable('#dcUnlockReportTable')) {
+            window.dcUnlockReportTable.clear().destroy();
+        }
+    } catch (e) {
+        if ($.fn.DataTable.isDataTable('#dcUnlockReportTable')) {
+            $('#dcUnlockReportTable').DataTable().destroy();
+        }
+    }
+    window.dcUnlockReportTable = null;
+    $body.empty();
+
+    data.forEach((row, index) => {
+        const sreg = unlockEscapeHtml(row.sreg_no || '');
+        const sname = unlockEscapeHtml(row.sname || row.s_name || '');
+        const batch = unlockEscapeHtml(row.batch || '');
+        const dept = unlockEscapeHtml(row.dept || '');
+        const mentor = unlockEscapeHtml(row.mentor_name || row.mentor || '');
+        const occurrence = unlockEscapeHtml(row.occurrence || '');
+        const issueName = unlockEscapeHtml(row.issue_name || row.issue || '');
+        const requestedAt = unlockEscapeHtml(getRequestedDateTime(row));
+        const feedback = unlockEscapeHtml(row.feedback_text || row.remarks || '-');
+        const unlockAt = unlockEscapeHtml(getUnlockDateTime(row));
+
+        const viewBtn =
+            '<button class="btn btn-sm btn-primary ha-search p-0" title="Student details" ' +
+            'data-sreg="' + sreg + '" data-name="' + sname + '" data-batch="' + batch + '" ' +
+            'data-dept="' + dept + '" data-mentor="' + mentor + '" ' +
+            'data-occurrence="' + occurrence + '" data-issue="' + issueName + '">' +
+            '<i class="fa fa-eye eye-icon"></i></button>';
+
+        $body.append(
+            '<tr>' +
+            '<td>' + (index + 1) + '</td>' +
+            '<td>' + mentor + '</td>' +
+            '<td>' + dept + '</td>' +
+            '<td>' + requestedAt + '</td>' +
+            '<td>' + feedback + '</td>' +
+            '<td>' + unlockAt + '</td>' +
+            '<td>' + viewBtn + '</td>' +
+            '</tr>'
+        );
+    });
+
+    window.dcUnlockReportTable = $('#dcUnlockReportTable').DataTable({
+        searching: true,
+        paging: true,
+        ordering: true,
+        destroy: true,
+        responsive: false,
+        scrollX: true,
+        scrollCollapse: true,
+        autoWidth: true,
+        pageLength: 10,
+        language: {
+            emptyTable: 'No report records available for the selected filters.'
+        }
+    });
+}
+
+function unlockEscapeHtml(value) {
+    return String(value || '').replace(/[&<>"']/g, function(m) {
+        return {
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        }[m];
+    });
+}
+
+// Generate Excel for unlock records
+function generateUnlockExcel(data, fromDate, toDate, downloadType) {
+    try {
+        const wb = XLSX.utils.book_new();
+
+        const nameLabel = downloadType === 'mentor' ? 'Mentor Name' : 'Staff Name';
+
+        // Prepare data for Excel
+        const excelData = data.map((row, index) => ({
+            'S.No': index + 1,
+            'Department': row.dept || '-',
+            [nameLabel]: row.mentor_name || '-',
+            'Requested Date & Time': getRequestedDateTime(row),
+            'Feedback': row.feedback_text || row.remarks || '-',
+            'Unlock Date & Time': getUnlockDateTime(row)
+        }));
+
+        const ws = XLSX.utils.json_to_sheet(excelData);
+        
+        // Set column widths
+        ws['!cols'] = [
+            {wch: 6},  // S.No
+            {wch: 14}, // Department
+            {wch: 28}, // Mentor/Staff Name
+            {wch: 24}, // Requested Date & Time
+            {wch: 40}, // Feedback
+            {wch: 24}  // Unlock Date & Time
+        ];
+
+        XLSX.utils.book_append_sheet(wb, ws, 'Unlock Records');
+        
+        const typeLabel = downloadType === 'mentor' ? 'Mentor_Remark' : 'Department_Close';
+        const filename = `Unlock_${typeLabel}_Report_${fromDate}_to_${toDate}.xlsx`;
+        XLSX.writeFile(wb, filename);
+
+        if (window.Swal) {
+            Swal.fire({
+                icon: 'success',
+                title: 'Download Complete',
+                text: 'Excel file has been downloaded successfully.'
+            });
+        }
+    } catch (error) {
+        console.error('Error generating Excel:', error);
+        if (window.Swal) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Excel Generation Failed',
+                text: error.message || 'An error occurred while generating the Excel file.'
+            });
+        }
+    }
+}
+
+// Generate PDF for unlock records
+async function generateUnlockPDF(data, fromDate, toDate, downloadType) {
+    try {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF('l', 'mm', 'a4'); // Landscape orientation
+
+        const pageWidth = doc.internal.pageSize.getWidth();
+        const marginX = 10;
+        let y = 10;
+
+        const typeLabel = downloadType === 'mentor' ? 'Mentor Remark Unlock' : 'Department Close Unlock';
+        const nameLabel = downloadType === 'mentor' ? 'Mentor Name' : 'Staff Name';
+
+        let logoData = null;
+        try {
+            logoData = await getBase64Image('image/mkce_logo2.jpg');
+        } catch (err) {
+            console.warn('Logo not loaded:', err);
+        }
+
+        if (logoData) {
+            doc.addImage(logoData, 'JPEG', marginX, y, 32, 30);
+        }
+
+        doc.setFontSize(14);
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(0);
+        doc.text('M.Kumarasamy College Of Engineering, Karur-639 113', pageWidth / 2, y + 8, {
+            align: 'center'
+        });
+
+        doc.setFontSize(12);
+        doc.text(`${typeLabel} Report`, pageWidth / 2, y + 16, { align: 'center' });
+
+        doc.setFontSize(10);
+        doc.setFont('helvetica', 'normal');
+        doc.text(`Period: ${formatDate(fromDate)} to ${formatDate(toDate)}`, pageWidth / 2, y + 22, {
+            align: 'center'
+        });
+
+        const tableData = data.map((row, index) => [
+            index + 1,
+            row.dept || '-',
+            row.mentor_name || '-',
+            getRequestedDateTime(row),
+            row.feedback_text || row.remarks || '-',
+            getUnlockDateTime(row)
+        ]);
+
+        doc.autoTable({
+            startY: y + 36,
+            head: [[
+                'S.No',
+                'Department',
+                nameLabel,
+                'Requested Date & Time',
+                'Feedback',
+                'Unlock Date & Time'
+            ]],
+            body: tableData,
+            theme: 'grid',
+            styles: {
+                fontSize: 8,
+                cellPadding: 2,
+                overflow: 'linebreak',
+                valign: 'middle'
+            },
+            headStyles: {
+                fillColor: [13, 45, 99],
+                textColor: 255,
+                fontStyle: 'bold',
+                halign: 'center'
+            },
+            bodyStyles: {
+                textColor: [0, 0, 0]
+            },
+            alternateRowStyles: {
+                fillColor: [248, 248, 248]
+            },
+            columnStyles: {
+                0: { cellWidth: 10, halign: 'center' },
+                1: { cellWidth: 22 },
+                2: { cellWidth: 38 },
+                3: { cellWidth: 36 },
+                4: { cellWidth: 120 },
+                5: { cellWidth: 36 }
+            },
+            margin: { left: marginX, right: marginX }
+        });
+
+        // Add footer with page numbers
+        const pageCount = doc.internal.getNumberOfPages();
+        for (let i = 1; i <= pageCount; i++) {
+            doc.setPage(i);
+            doc.setFontSize(8);
+            doc.text(`Page ${i} of ${pageCount}`, doc.internal.pageSize.getWidth() / 2, doc.internal.pageSize.getHeight() - 10, { align: 'center' });
+        }
+
+        const filename = `Unlock_${downloadType}_Report_${fromDate}_to_${toDate}.pdf`;
+        doc.save(filename);
+
+        if (window.Swal) {
+            Swal.fire({
+                icon: 'success',
+                title: 'Download Complete',
+                text: 'PDF file has been downloaded successfully.'
+            });
+        }
+    } catch (error) {
+        console.error('Error generating PDF:', error);
+        if (window.Swal) {
+            Swal.fire({
+                icon: 'error',
+                title: 'PDF Generation Failed',
+                text: error.message || 'An error occurred while generating the PDF file.'
+            });
+        }
+    }
+}
+
+// Format date helper function
+function formatDate(dateString) {
+    if (!dateString) return '-';
+    if (dateString === '0000-00-00' || dateString === '0000-00-00 00:00:00') return '-';
+    
+    try {
+        const date = new Date(dateString);
+        if (isNaN(date.getTime())) return '-';
+        const day = String(date.getDate()).padStart(2, '0');
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const year = date.getFullYear();
+        return `${day}-${month}-${year}`;
+    } catch (error) {
+        console.error('Error formatting date:', dateString, error);
+        return '-';
+    }
+}
+
+function formatDateTime(dateString, timeString) {
+    const timePart = timeString ? String(timeString).trim() : '';
+
+    if (!dateString && !timePart) return '-';
+
+    if (dateString) {
+        const parsed = new Date(dateString);
+        if (!isNaN(parsed.getTime())) {
+            const day = String(parsed.getDate()).padStart(2, '0');
+            const month = String(parsed.getMonth() + 1).padStart(2, '0');
+            const year = parsed.getFullYear();
+            const hours = String(parsed.getHours()).padStart(2, '0');
+            const minutes = String(parsed.getMinutes()).padStart(2, '0');
+            const datePart = `${day}-${month}-${year}`;
+            const timeFromDate = `${hours}:${minutes}`;
+
+            if (timePart) {
+                return `${datePart} ${timePart}`;
+            }
+            return `${datePart} ${timeFromDate}`;
+        }
+    }
+
+    const datePart = formatDate(dateString);
+    if (datePart === '-' && !timePart) return '-';
+    if (datePart === '-') return timePart || '-';
+    return timePart ? `${datePart} ${timePart}` : datePart;
+}
+
+function getRequestedDateTime(row) {
+    const requestedAt = row.requested_at || row.requestedAt || '';
+    if (requestedAt) {
+        return formatDateTime(requestedAt, '');
+    }
+    return formatDateTime(row.entry_date, row.entry_time || row.timing_name || '');
+}
+
+function getUnlockDateTime(row) {
+    const status = (row.status || '').toString();
+    const previousStatus = (row.previous_status || '').toString();
+    const isLocked = /locked/i.test(status);
+    const wasLocked = /locked/i.test(previousStatus);
+    const unlockDateTime = row.unlocked_at || row.unlockedAt || row.close_date || row.closed_date || '';
+
+    if (isLocked && !wasLocked) {
+        return '-';
+    }
+    if (!isLocked && wasLocked) {
+        return formatDateTime(unlockDateTime, '');
+    }
+    return unlockDateTime ? formatDateTime(unlockDateTime, '') : '-';
+}
+</script>
+<!--end change 2-->
