@@ -1,4 +1,5 @@
 <?php
+include 'db_helpers.php';
 // Start session before any output so API role checks work
 if (session_status() === PHP_SESSION_NONE) {
     @session_start();

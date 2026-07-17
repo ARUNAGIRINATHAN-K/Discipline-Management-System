@@ -1,4 +1,5 @@
 <?php
+include 'db_helpers.php';
 // Start session before sending any markup so downstream pages can read user context
 if (session_status() === PHP_SESSION_NONE) {
     @session_start();

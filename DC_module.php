@@ -1,3 +1,8 @@
+<?php
+include 'db_helpers.php';   // ← Add this line
+
+// Your existing code starts here...
+?>
 <!DOCTYPE html>
 <html lang="en">
 

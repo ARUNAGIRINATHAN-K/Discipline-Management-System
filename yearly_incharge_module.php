@@ -1,4 +1,5 @@
 <?php
+include 'db_helpers.php';
 // Start session before any output and provide default yearly incharge identity
 if (session_status() === PHP_SESSION_NONE) {
     @session_start();
